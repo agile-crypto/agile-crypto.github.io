@@ -36,11 +36,19 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
 - `assets/standing-lines.js`, `assets/statement-art.js`: the background of the statement band, Standing Lines
   (`art/standing-lines.md`): a still wall of code under a policy front that re-colours the template squares. The
   wall is drawn once; the front is drawn only while it moves.
+- `assets/hero-tabs.js`: the hero window. Five tabs (create, filter, provider, transform, migrate), each one Go SDK
+  call and what the server gave back (checked against a running citius-server), above the application's Sign call,
+  the same in every tab. It goes through the tabs once by itself (a CSS animation on the chosen tab, so no script
+  runs while it waits), pauses on hover, focus or off screen, stops at the first click or key, and never moves
+  under reduced motion. The kit's `system.js` also wires every tab list; this script keeps the panels' `hidden` in
+  step with it. A code line longer than the window scrolls sideways; lines are never wrapped.
 - `assets/story.js`, `assets/story.css`, `assets/story-points.js`, `assets/story-worker.js`: the scroll story in
   "What Citius lets you do". One point sculpture re-forms per chapter (intent, transformation, migration, policy,
   providers, access control, authorization) as the visitor scrolls. The point clouds are built, and the lite
   stills painted, in a Web Worker; WebGL moves the points on the GPU with one draw call a frame, and nothing is
-  drawn while the page is still. `?story=2d` shows the stills. Without JavaScript the chapters read as text.
+  drawn while the page is still. `?story=2d` shows the stills. Without JavaScript the chapters read as text. Each
+  chapter shows what you ask (or set) and what you get as label and value rows (`.story__io`), not code: the
+  code is in the hero.
 - `assets/media/`, `assets/media.js`: the animated figures (template entry, intent to template; deployment modes is built but hidden: `SHOW_DEPLOY` in `tools/build_pages.py`) as
   MP4 per theme, with a WebP poster of the last frame. The player plays a figure once when it is in view, only on the
   `full` motion tier, without reduced motion and on screens 720 px or wider; otherwise the Play button plays it (full

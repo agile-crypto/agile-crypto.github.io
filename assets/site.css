@@ -24,38 +24,76 @@ html main > section.section:not(.hero) > .wrap > .fill { flex: none; }
 /* ---------------------------------------------------------------- the hero */
 /* the first screen, but never taller than a laptop's: a 1440-tall monitor does not get a 1440 hero */
 html main > section.hero { height: min(100svh, 1000px); }
-.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 300px; }
-.key-card { border-radius: var(--r-md); padding: var(--s-4); display: grid; gap: var(--s-2); font-size: 13px; line-height: 18px; }
-.key-card__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-family: var(--font-mono); }
-.key-card__row b { font-weight: 500; }
-.key-card__chip { font-size: 13px; padding: 2px 8px; white-space: nowrap; }
-.key-card__line { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--s-2); font-family: var(--font-mono); }
 .hero__art .ui-code { width: 100%; height: 100%; display: flex; flex-direction: column; }
 .hero__art .ui-code__pre { font-size: 13px; }
-.hero__art .ui-code__hint { display: none; }
-.hero__art > .ly-piece--main { bottom: var(--s-8); }
-.hero__art .ui-code .c { color: var(--c-ink-3); }
-.hero__art .ui-code__pre, .hero__art .ui-code { --u-text-2: var(--c-ink); }
-@media (max-width: 1279px) {
-  .ly-cut-hide-sm, .hero__art .l-wide { display: none; }
-  .hero__art .ui-code__pre, .hero__art .ui-code__ln { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* one piece only: it starts at its column's edge and is as tall as its content (the tallest tab) */
+@media (min-width: 1024px) {
+  .hero__art > .ly-piece--main { left: 0; width: calc(100% + var(--ly-cut)); bottom: auto; }
+  .hero__art .ui-code { height: auto; }
 }
-@media (min-width: 1024px) and (max-width: 1279px) { .hero__art .ui-code__pre { font-size: 12px; } .hero__art .ui-code__ln[data-n="21"] { display: none; } }
-/* tablets and phones: the hero is as tall as its words and one whole code window, never cut by the screen edge */
+.hero__art .ui-code .c { color: var(--c-ink-3); }
+.hero__art .ui-code .s { color: var(--c-ink); }
+.hero__art .ui-code__pre, .hero__art .ui-code { --u-text-2: var(--c-ink); }
+
+/* the hero window: one tab per way to ask for a key (assets/hero-tabs.js), the code, what comes back, and
+   under them the application's Sign line, the same in every tab. The window runs past the frame's right
+   edge (--ly-cut), so every row keeps that much room at its right (--ly-cut-room). */
+.intent-win .it-tabs { gap: 0; padding: 0 var(--ly-cut-room) 0 0; overflow-x: auto; scrollbar-width: none; }
+.intent-win .it-tabs::-webkit-scrollbar { display: none; }
+.intent-win .ui-code__tab { position: relative; flex: none; height: 40px; padding: 0 16px; border: 0; background: transparent; box-shadow: none;
+  font: 400 14px/1 var(--font-text); color: var(--c-ink-2); cursor: pointer; transition: color .15s ease; }
+.intent-win .ui-code__tab:hover { color: var(--c-ink); background: color-mix(in oklab, var(--c-ink) 5%, transparent); }
+.intent-win .ui-code__tab.is-on { color: var(--c-ink); font-weight: 500; background: transparent; box-shadow: inset 0 -2px 0 var(--c-accent); }
+.intent-win .ui-code__tab:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+/* going round by itself: the chosen tab's line fills over --it-dwell, then the next tab is chosen */
+.intent-win[data-auto] .ui-code__tab.is-on { box-shadow: inset 0 -2px 0 var(--c-line-strong); }
+.intent-win[data-auto] .ui-code__tab.is-on::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--c-accent);
+  transform-origin: left; animation: it-run var(--it-dwell, 6.5s) linear forwards; }
+.intent-win:is(:hover, :focus-within, .is-away) .ui-code__tab.is-on::after { animation-play-state: paused; }
+@keyframes it-run { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* the panels share one place, so the window keeps its height whichever tab is chosen */
+.intent-win .it-panels { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; min-width: 0; overflow: hidden; }
+.intent-win .it-panel { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; transition: opacity .2s ease; }
+.intent-win .it-panel:not(.is-on) { visibility: hidden; opacity: 0; }
+/* system.css hides [hidden] with !important; a hidden panel here keeps its place (invisible, and out of the
+   accessibility tree by visibility), so the stack is as tall as the tallest tab */
+.intent-win .it-panel[hidden] { display: flex !important; visibility: hidden; }
+.intent-win .ui-code__pre { padding-right: var(--ly-cut-room); }
+/* code keeps its lines: one longer than the window scrolls sideways (the marked rows run the whole width) */
+.intent-win .ui-code__pre { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.intent-win .ui-code__pre code { width: max-content; min-width: 100%; }
+.it-out { padding: var(--s-3) var(--ly-cut-room) var(--s-4) 48px; border-top: 1px solid var(--u-line); font: 13px/20px var(--font-mono); }
+.it-out__h, .it-app__h { margin: 0 0 var(--s-1); font: 500 12px/16px var(--font-text); letter-spacing: .02em; color: var(--c-ink-2); }
+.it-out dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--s-5); }
+.it-out dl > div { display: contents; }
+.it-out dt { color: var(--c-ink-3); }
+.it-out dd { margin: 0; color: var(--c-ink); font-weight: 500; overflow-wrap: anywhere; }
+.it-out__note { margin: var(--s-2) 0 0; font: 400 13px/18px var(--font-text); color: var(--c-ink-2); }
+.it-app { margin-top: auto; padding: var(--s-3) var(--ly-cut-room) var(--s-4) var(--s-4); border-top: 1px solid var(--u-line);
+  background: color-mix(in oklab, var(--c-ink) 3%, transparent); }
+.it-app code { display: block; font: 13px/20px var(--font-mono); color: var(--c-ink); white-space: pre-wrap; overflow-wrap: break-word; }
+@media (max-width: 1279px) {
+  .ly-cut-hide-sm { display: none; }
+  .hero__art .ui-code__ln { padding-left: 40px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .hero__art .ui-code__pre, .it-out, .it-app code { font-size: 12px; } }
+/* tablets and phones: the hero is as tall as its words and the whole window, never cut */
 @media (max-width: 1023px) {
   html main > section.hero { height: auto; min-height: 0; padding-bottom: var(--s-8); }
-  .hero .hero__art { flex: none; height: clamp(320px, 62vw, 460px); margin-top: var(--s-7); overflow: visible; }
-  .hero .hero__art > .ly-piece--main { left: 0; top: 0; bottom: 0; width: 100%; }
-  .hero .hero__art .ui-code { position: relative; overflow: hidden; }
-  .hero .hero__art .ui-code::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 56px; pointer-events: none; background: linear-gradient(transparent, var(--c-code)); }
-  html[data-theme="dark"] .hero .hero__art .ui-code::after { background: linear-gradient(transparent, var(--c-layer)); }
+  .hero .hero__art { flex: none; height: auto; margin-top: var(--s-7); overflow: visible; }
+  .hero .hero__art > .ly-piece--main { position: relative; left: 0; top: 0; bottom: auto; width: 100%; }
+  .hero .hero__art .ui-code { height: auto; }
+  .intent-win .it-tabs, .intent-win .ui-code__pre, .it-out, .it-app { padding-right: var(--s-4); }
 }
 @media (max-width: 639px) {
-  .hero__art .l-phone { display: none; }
-  .hero__art .ui-code__ln[data-n="21"] { display: none; }
   .hero__art .ui-code__pre { font-size: 12px; line-height: 18px; }
-  .hero__art .ui-code__ln { line-height: 18px; }
-  .hero .hero__art { height: 300px; margin-top: var(--s-6); }
+  .hero__art .ui-code__ln { line-height: 18px; padding-left: 32px; }
+  .hero__art .ui-code__ln::before { width: 22px; }
+  .intent-win .ui-code__tab { padding: 0 12px; font-size: 13px; }
+  .it-out { padding-left: var(--s-4); font-size: 12px; line-height: 18px; }
+  .it-out dl { column-gap: var(--s-3); }
+  .it-app code { font-size: 12px; line-height: 18px; }
+  .hero .hero__art { margin-top: var(--s-6); }
   .hero .btn-row { display: grid; gap: var(--s-2); }
   .hero .btn-row .btn { width: 100%; }
 }

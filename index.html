@@ -28,8 +28,8 @@
 <link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
-<link rel="stylesheet" href="assets/site.css?v=17">
-<link rel="stylesheet" href="assets/story.css?v=2">
+<link rel="stylesheet" href="assets/site.css?v=18">
+<link rel="stylesheet" href="assets/story.css?v=3">
 <link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>
@@ -118,47 +118,66 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
         <div class="btn-row"><a class="btn btn--primary" href="get-started.html">Try the quickstart<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="research.html">Read the papers</a></div>
         <p class="hero__proof"><span class="status-tag">Work in progress</span> Beta planned for the end of January 2027. Open source under Apache-2.0.</p>
       </div>
-      <div class="hero__art span-6 start-7" role="img" aria-label="Go code that creates a signature key from a scope, signs with the key name and then moves the key to a quantum-safe template. A card shows the two versions of the key.">
-        <div class="ly-piece ly-piece--main" aria-hidden="true">
-          <div class="ui ui-panel ui-code" data-ui="code">
-            <div class="ui-code__tabs">
-              <span class="ui-code__tab is-on"><i class="ui-code__lang">GO</i>sign.go</span>
-              <span class="ui-code__tab ly-cut-hide-sm"><i class="ui-code__lang">GO</i>migrate.go</span>
-              <span class="ui-spacer"></span>
+      <div class="hero__art span-6 start-7">
+        <div class="ly-piece ly-piece--main">
+          <div class="ui ui-panel ui-code intent-win" data-intent-tabs>
+            <div class="ui-code__tabs it-tabs" role="tablist" aria-label="What you can ask for, in Go">
+              <button class="ui-code__tab is-on" type="button" role="tab" id="it-create" aria-controls="ip-create" aria-selected="true">Create</button><button class="ui-code__tab" type="button" role="tab" id="it-filter" aria-controls="ip-filter" aria-selected="false" tabindex="-1">Filter</button><button class="ui-code__tab" type="button" role="tab" id="it-provider" aria-controls="ip-provider" aria-selected="false" tabindex="-1">Provider</button><button class="ui-code__tab" type="button" role="tab" id="it-transform" aria-controls="ip-transform" aria-selected="false" tabindex="-1">Transform</button><button class="ui-code__tab" type="button" role="tab" id="it-migrate" aria-controls="ip-migrate" aria-selected="false" tabindex="-1">Migrate</button>
             </div>
-            <pre class="ui-code__pre"><code><span class="ui-code__ln l-wide" data-n="18">cr, _ := crypto.<span class="f">NewClientFromConfigFile</span>(ctx, cfg)</span>
-<span class="ui-code__ln l-wide" data-n="19">km, _ := keymanagement.<span class="f">NewClientFromConfigFile</span>(ctx, cfg)</span>
-<span class="ui-code__ln l-wide" data-n="20"> </span>
-<span class="ui-code__ln" data-n="21"><span class="c">// create a key by intent: the policy selects the template</span></span>
-<span class="ui-code__ln" data-n="22">km.<span class="f">CreateKey</span>(ctx, keymanagement.<span class="f">NewCreateKeyRequest</span>(</span>
-<span class="ui-code__ln" data-n="23">  <span class="s">"contract-signing-key"</span>, <span class="s">"prod-signing"</span>,</span>
-<span class="ui-code__ln" data-n="24">  scope.SignatureStandard))</span>
-<span class="ui-code__ln" data-n="25"> </span>
-<span class="ui-code__ln is-mark" data-n="26" data-note="Signs by key name, with whatever template the key holds.">res, err := cr.<span class="f">Sign</span>(ctx,</span>
-<span class="ui-code__ln" data-n="27">  crypto.<span class="f">NewSignRequest</span>(<span class="s">"contract-signing-key"</span>, doc))</span>
-<span class="ui-code__ln l-phone" data-n="28"> </span>
-<span class="ui-code__ln l-phone" data-n="29"><span class="c">// later, the security team moves the key to quantum-safe</span></span>
-<span class="ui-code__ln l-phone" data-n="30">km.<span class="f">TransformKey</span>(ctx, keymanagement.<span class="f">NewTransformKeyRequest</span>(</span>
-<span class="ui-code__ln l-phone" data-n="31">  <span class="s">"contract-signing-key"</span>, scope.SignatureStandard).</span>
-<span class="ui-code__ln l-phone" data-n="32">  <span class="f">WithSecurityProperties</span>(&amp;common.SecurityProperties{</span>
-<span class="ui-code__ln l-phone" data-n="33">    QuantumSafe: <span class="k">true</span>}))</span>
-<span class="ui-code__ln l-wide" data-n="34"> </span>
-<span class="ui-code__ln l-wide" data-n="35"><span class="c">// line 26 does not change, and old signatures</span></span>
-<span class="ui-code__ln l-wide" data-n="36"><span class="c">// stay valid against key version 1</span></span>
-<span class="ui-code__ln l-wide" data-n="37">v, err := cr.<span class="f">Verify</span>(ctx, crypto.<span class="f">NewVerifyRequest</span>(</span>
-<span class="ui-code__ln l-wide" data-n="38">  <span class="s">"contract-signing-key"</span>, doc, res.<span class="f">Signature</span>(), res.<span class="f">Metadata</span>()))</span>
-<span class="ui-code__ln l-wide" data-n="39"> </span>
-<span class="ui-code__ln l-wide" data-n="40"><span class="k">if</span> err != <span class="k">nil</span> || !v.<span class="f">Valid</span>() {</span>
-<span class="ui-code__ln l-wide" data-n="41">  <span class="k">return</span> errBadSignature</span>
-<span class="ui-code__ln l-wide" data-n="42">}</span></code></pre>
-            <div class="ui-code__hint" data-code-hint><span class="ui-dot"></span><span data-code-text>Sign keeps its call; the key now holds version 2.</span></div>
+            <div class="it-panels">
+            <div class="it-panel is-on" role="tabpanel" id="ip-create" aria-labelledby="it-create">
+<pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c">// say what the key is for, not which algorithm</span></span>
+<span class="ui-code__ln" data-n="2">key, err := km.<span class="f">CreateKey</span>(ctx,</span>
+<span class="ui-code__ln" data-n="3">  keymanagement.<span class="f">NewCreateKeyRequest</span>(</span>
+<span class="ui-code__ln" data-n="4">    <span class="s">"contract-signing-key"</span>, <span class="s">"prod-signing"</span>,</span>
+<span class="ui-code__ln is-mark" data-n="5">    scope.SignatureStandard))</span></code></pre>
+              <div class="it-out"><p class="it-out__h">You get</p><dl><div><dt>template</dt><dd>ecdsa-p256-sha256-der</dd></div><div><dt>version</dt><dd>1</dd></div><div><dt>provider</dt><dd>software</dd></div></dl><p class="it-out__note">The policy prod-signing lists ECDSA P-256, then ML-DSA-65. The first one that fits is chosen.</p></div>
+            </div>
+            <div class="it-panel" role="tabpanel" id="ip-filter" aria-labelledby="it-filter" hidden>
+<pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c">// the same request, quantum-safe templates only</span></span>
+<span class="ui-code__ln" data-n="2">key, err := km.<span class="f">CreateKey</span>(ctx,</span>
+<span class="ui-code__ln" data-n="3">  keymanagement.<span class="f">NewCreateKeyRequest</span>(</span>
+<span class="ui-code__ln" data-n="4">    <span class="s">"contract-signing-key"</span>, <span class="s">"prod-signing"</span>,</span>
+<span class="ui-code__ln" data-n="5">    scope.SignatureStandard).</span>
+<span class="ui-code__ln is-mark" data-n="6">    <span class="f">WithSecurityProperties</span>(&amp;common.SecurityProperties{</span>
+<span class="ui-code__ln is-mark" data-n="7">      QuantumSafe: <span class="k">true</span>}))</span></code></pre>
+              <div class="it-out"><p class="it-out__h">You get</p><dl><div><dt>template</dt><dd>ml-dsa-65</dd></div><div><dt>version</dt><dd>1</dd></div><div><dt>provider</dt><dd>software</dd></div></dl><p class="it-out__note">ECDSA is not quantum-safe, so the next template in the policy is chosen.</p></div>
+            </div>
+            <div class="it-panel" role="tabpanel" id="ip-provider" aria-labelledby="it-provider" hidden>
+<pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c">// FIPS 140 certified, without naming a provider</span></span>
+<span class="ui-code__ln" data-n="2">key, err := km.<span class="f">CreateKey</span>(ctx,</span>
+<span class="ui-code__ln" data-n="3">  keymanagement.<span class="f">NewCreateKeyRequest</span>(</span>
+<span class="ui-code__ln" data-n="4">    <span class="s">"contract-signing-key"</span>, <span class="s">"prod-signing"</span>,</span>
+<span class="ui-code__ln" data-n="5">    scope.SignatureStandard).</span>
+<span class="ui-code__ln is-mark" data-n="6">    <span class="f">WithProviderRequirements</span>(&amp;common.ProviderRequirements{</span>
+<span class="ui-code__ln is-mark" data-n="7">      Fips140Certified: <span class="k">true</span>}))</span>
+<span class="ui-code__ln" data-n="8"><span class="c">// or name one: .WithProviderID(&quot;openssl-fips&quot;)</span></span></code></pre>
+              <div class="it-out"><p class="it-out__h">You get</p><dl><div><dt>template</dt><dd>ecdsa-p256-sha256-der</dd></div><div><dt>version</dt><dd>1</dd></div><div><dt>provider</dt><dd>openssl-fips</dd></div></dl><p class="it-out__note">Citius places the key on the only provider that meets the requirement.</p></div>
+            </div>
+            <div class="it-panel" role="tabpanel" id="ip-transform" aria-labelledby="it-transform" hidden>
+<pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c">// later: the same key, now quantum-safe</span></span>
+<span class="ui-code__ln is-mark" data-n="2">t, err := km.<span class="f">TransformKey</span>(ctx,</span>
+<span class="ui-code__ln" data-n="3">  keymanagement.<span class="f">NewTransformKeyRequest</span>(</span>
+<span class="ui-code__ln" data-n="4">    <span class="s">"contract-signing-key"</span>, scope.SignatureStandard).</span>
+<span class="ui-code__ln is-mark" data-n="5">    <span class="f">WithSecurityProperties</span>(&amp;common.SecurityProperties{</span>
+<span class="ui-code__ln is-mark" data-n="6">      QuantumSafe: <span class="k">true</span>}))</span></code></pre>
+              <div class="it-out"><p class="it-out__h">You get</p><dl><div><dt>template</dt><dd>ml-dsa-65</dd></div><div><dt>version</dt><dd>2</dd></div><div><dt>version 1</dt><dd>still verifies its signatures</dd></div></dl><p class="it-out__note">Same name, new version. Signatures made with version 1 stay valid.</p></div>
+            </div>
+            <div class="it-panel" role="tabpanel" id="ip-migrate" aria-labelledby="it-migrate" hidden>
+<pre class="ui-code__pre"><code><span class="ui-code__ln" data-n="1"><span class="c">// move the key into OpenSSL&#x27;s FIPS 140 provider</span></span>
+<span class="ui-code__ln is-mark" data-n="2">m, err := km.<span class="f">MigrateKey</span>(ctx,</span>
+<span class="ui-code__ln" data-n="3">  keymanagement.<span class="f">NewMigrateKeyRequest</span>(<span class="s">"contract-signing-key"</span>,</span>
+<span class="ui-code__ln is-mark" data-n="4">    messages.MigrationStrategy_MIGRATION_STRATEGY_PROVIDER_SWITCH).</span>
+<span class="ui-code__ln is-mark" data-n="5">    <span class="f">WithTargetInstanceID</span>(<span class="s">"openssl-fips"</span>))</span></code></pre>
+              <div class="it-out"><p class="it-out__h">You get</p><dl><div><dt>provider</dt><dd>openssl-fips</dd></div><div><dt>version</dt><dd>3</dd></div><div><dt>key material</dt><dd>moved as stored</dd></div></dl><p class="it-out__note">The key material is not re-created: same name, same template, and signatures of versions 1 and 2 still verify.</p></div>
+            </div>
+            </div>
+            <div class="it-app">
+              <p class="it-app__h">Your application signs with one call, the same in every tab:</p>
+              <code>res, err := cr.<span class="f">Sign</span>(ctx,
+  crypto.<span class="f">NewSignRequest</span>(<span class="s">"contract-signing-key"</span>, doc))</code>
+            </div>
           </div>
-        </div>
-        <div class="ly-piece ly-piece--note key-card" aria-hidden="true" data-ly-steps="600" data-ui-cycles="2">
-          <div class="key-card__row"><b>contract-signing-key</b><span class="key-card__chip" data-step data-step-at="3">v2 active</span></div>
-          <div class="key-card__line" data-step><span class="key-card__v">v1</span><span>ecdsa-p256-sha256-der</span></div>
-          <div class="key-card__line" data-step><span class="key-card__v">v2</span><span>ml-dsa-65, quantum-safe</span></div>
-          <div class="key-card__line" data-step><span class="key-card__v">id</span><span>same name, versions kept</span></div>
         </div>
       </div>
     </div></div>
@@ -310,9 +329,9 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
               <span class="story__chip" data-beat="3" data-at="-2.25,-0.8,0.7"><i></i><b>software</b><span>source</span></span>
               <span class="story__chip" data-beat="3" data-at="0.85,-0.8,0.7"><i class="m-blue"></i><b>openssl-fips</b><span>target</span></span>
               <span class="story__chip" data-beat="3" data-at="0,1.44,0"><i class="m-blue"></i><b>strategy</b><span>PROVIDER_SWITCH</span></span>
-              <span class="story__chip" data-beat="4" data-at="0.95,1.3,0"><i class="m-ink"></i><b>policy</b><span>prod-signing</span></span>
+              <span class="story__chip" data-beat="4" data-at="0.95,1.3,0"><i class="m-ink"></i><b>policy</b><span>pq-signing</span></span>
               <span class="story__chip" data-beat="4" data-at="0.7,0.55,0.1"><i class="m-blue"></i><b>ml-dsa-65</b><span>allowed</span></span>
-              <span class="story__chip" data-beat="4" data-at="0.3,-0.35,0.1"><i class="m-red"></i><b>ecdsa-p256-sha256-der</b><span>denied</span></span>
+              <span class="story__chip" data-beat="4" data-at="0.3,-0.35,0.1"><i class="m-red"></i><b>ecdsa-p256-sha256-der</b><span>refused</span></span>
               <span class="story__chip" data-beat="5" data-at="1.8,0.95,0.75"><i></i><b>software</b><span>pure Go</span></span>
               <span class="story__chip" data-beat="5" data-at="1.8,0,0.75"><i></i><b>openssl</b><span>OpenSSL 3.5+</span></span>
               <span class="story__chip" data-beat="5" data-at="1.8,-0.95,0.75"><i class="m-blue"></i><b>openssl-fips</b><span>FIPS provider only</span></span>
@@ -342,72 +361,65 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
           <li class="story__ch" id="ch-intent" data-name="Abstract API" data-rpc="CryptoService/Sign">
             <p class="story__kicker">Abstract API</p>
             <h3>Name only your intent</h3>
-            <p>Your code asks for a signature with a key name. It does not name an algorithm, a curve or a buffer size. The key's scope says what the key is for, and the policy selects the template.</p>
-<pre class="story__code"><code>res, err := cr.<span class="k">Sign</span>(ctx,
-  crypto.NewSignRequest(
-    <span class="s">"contract-signing-key"</span>, doc))</code></pre>
+            <p>Your code signs with the key's name. It does not name an algorithm, a curve or a buffer size: the key's template decides them, and the policy chose the template when the key was created.</p>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You ask</p><dl><div><dt>call</dt><dd>Sign</dd></div><div><dt>key</dt><dd>contract-signing-key</dd></div><div><dt>input</dt><dd>your document</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>signature</dt><dd>ECDSA P-256, from the key's template</dd></div><div><dt>metadata</dt><dd>key version 1, to verify with later</dd></div></dl></div>
+            </div>
           </li>
           <li class="story__ch" id="ch-transform" data-name="Key transformation" data-rpc="KeyManagementService/TransformKey">
             <p class="story__kicker">Key management: transformation</p>
             <h3>Change a key's algorithm, keep its name</h3>
-            <p>TransformKey adds a version to the key with a new template, for example a quantum-safe one. The key keeps its name, so no call site changes. Signatures made with version 1 stay valid.</p>
-<pre class="story__code"><code>km.<span class="k">TransformKey</span>(ctx,
-  keymanagement.NewTransformKeyRequest(
-    <span class="s">"contract-signing-key"</span>,
-    scope.SignatureStandard).
-    WithSecurityProperties(
-      &amp;common.SecurityProperties{
-        QuantumSafe: <span class="k">true</span>}))</code></pre>
+            <p>TransformKey gives the key a new version with a new template, for example a quantum-safe one. The key keeps its name, so no call site changes, and signatures made with version 1 stay valid.</p>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You ask</p><dl><div><dt>call</dt><dd>TransformKey</dd></div><div><dt>key</dt><dd>contract-signing-key</dd></div><div><dt>filter</dt><dd>quantum-safe</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>template</dt><dd>ml-dsa-65</dd></div><div><dt>version</dt><dd>2</dd></div><div><dt>version 1</dt><dd class="ok">still verifies its signatures</dd></div></dl></div>
+            </div>
           </li>
           <li class="story__ch" id="ch-migrate" data-name="Key migration" data-rpc="KeyManagementService/MigrateKey">
             <p class="story__kicker">Key management: migration</p>
             <h3>Move a key to another provider</h3>
-            <p>MigrateKey moves a key to another provider instance, for example from the software provider to OpenSSL in FIPS mode. You state how the key material moves. The key keeps its name.</p>
-<pre class="story__code"><code><span class="c"># MigrateKeyRequest</span>
-name: <span class="s">"contract-signing-key"</span>
-target_instance_id: <span class="s">"openssl3-fips-default"</span>
-strategy: <span class="k">MIGRATION_STRATEGY_PROVIDER_SWITCH</span></code></pre>
+            <p>MigrateKey moves a key to another provider, here from the software provider into OpenSSL's FIPS 140 provider. You choose how the key material moves. The key keeps its name and template, and older versions still verify.</p>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You ask</p><dl><div><dt>call</dt><dd>MigrateKey</dd></div><div><dt>key</dt><dd>contract-signing-key</dd></div><div><dt>to</dt><dd>openssl-fips</dd></div><div><dt>how</dt><dd>PROVIDER_SWITCH</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>provider</dt><dd>openssl-fips</dd></div><div><dt>version</dt><dd>3</dd></div><div><dt>key material</dt><dd>moved as stored</dd></div></dl></div>
+            </div>
           </li>
-          <li class="story__ch" id="ch-policy" data-name="Policy" data-rpc="CryptoPolicyService/EvaluatePolicy">
+          <li class="story__ch" id="ch-policy" data-name="Policy" data-rpc="CryptoPolicyService/CreateCryptoPolicy">
             <p class="story__kicker">Policy</p>
             <h3>Control algorithms with a policy</h3>
-            <p>Your security team decides which templates a key can use. The policy is in one place, separate from the code. This policy requires a quantum-safe template, so it denies ECDSA.</p>
-<pre class="story__code"><code><span class="c">policy</span>     <span class="s">prod-signing</span>
-<span class="c">operation</span>  SIGN
-<span class="c">template</span>   ecdsa-p256-sha256-der
-<span class="c">decision</span>   <span class="no">denied</span>, needs quantum_safe</code></pre>
+            <p>Your security team writes the policy: the templates that keys under it may use, in order. It lives in one place, apart from the code. This policy allows only ML-DSA-65, so a request for ECDSA is refused.</p>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You set</p><dl><div><dt>policy</dt><dd>pq-signing</dd></div><div><dt>allows</dt><dd>ml-dsa-65</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">Result</p><dl><div><dt>a new key</dt><dd class="ok">ml-dsa-65</dd></div><div><dt>a request for ECDSA</dt><dd class="no">PERMISSION_DENIED</dd></div></dl></div>
+            </div>
           </li>
-          <li class="story__ch" id="ch-providers" data-name="Providers" data-rpc="ProviderService/MatchProviders">
+          <li class="story__ch" id="ch-providers" data-name="Providers" data-rpc="KeyManagementService/CreateKey">
             <p class="story__kicker">Providers</p>
             <h3>Run the same call on another provider</h3>
-            <p>The same call runs on the software provider in pure Go, on OpenSSL 3.5 or later, or on OpenSSL restricted to its FIPS provider. When a policy requires FIPS 140, only that provider matches.</p>
-<pre class="story__code"><code><span class="c">requires</span>      fips_140_certified
-software      pure Go             <span class="no">no match</span>
-openssl       OpenSSL 3.5+        <span class="no">no match</span>
-openssl-fips  FIPS provider only  <span class="ok">match</span></code></pre>
+            <p>The same call runs on the software provider in pure Go, on OpenSSL 3.5 or later, or on OpenSSL restricted to its FIPS provider. When a request or the key's policy requires FIPS 140, Citius places the key on the provider that qualifies. You do not have to name it.</p>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You ask</p><dl><div><dt>call</dt><dd>CreateKey</dd></div><div><dt>requires</dt><dd>FIPS 140 certified</dd></div><div><dt>provider</dt><dd>not named</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>software</dt><dd class="no">does not qualify</dd></div><div><dt>openssl</dt><dd class="no">does not qualify</dd></div><div><dt>openssl-fips</dt><dd class="ok">chosen</dd></div></dl></div>
+            </div>
           </li>
           <li class="story__ch" id="ch-access" data-name="Access control" data-rpc="token claim: urn:citius:allowed_key_patterns">
             <p class="story__kicker">Access control</p>
             <h3>Decide which keys each caller may use</h3>
             <p>When you turn on authentication, each caller's token lists the key names that the caller may use, as patterns. A deny pattern wins over an allow pattern, and an empty allow list denies every key. Authentication is off by default.</p>
-<pre class="story__code"><code><span class="c">"urn:citius:allowed_key_patterns":</span> [
-  <span class="s">"contract-*"</span>],
-<span class="c">"urn:citius:deny_key_patterns":</span> [
-  <span class="s">"contract-root"</span>]
-
-contract-signing-key  <span class="ok">allowed</span>
-contract-root         <span class="no">denied</span> by a deny pattern
-payroll-key           <span class="no">denied</span>, no allow pattern</code></pre>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You set</p><dl><div><dt>token allows</dt><dd>contract-*</dd></div><div><dt>token denies</dt><dd>contract-root</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">Result</p><dl><div><dt>contract-signing-key</dt><dd class="ok">allowed</dd></div><div><dt>contract-root</dt><dd class="no">denied: a deny pattern wins</dd></div><div><dt>payroll-key</dt><dd class="no">denied: no allow pattern</dd></div></dl></div>
+            </div>
           </li>
           <li class="story__ch" id="ch-authz" data-name="Authorization" data-rpc="token claim: urn:citius:permissions">
             <p class="story__kicker">Authorization</p>
             <h3>Grant each operation on its own</h3>
             <p>Each RPC needs a permission in the caller's token, and the server denies an RPC that has no rule. A service that can sign cannot change keys: TransformKey and MigrateKey need citius:keys:rotate.</p>
-<pre class="story__code"><code><span class="c">"urn:citius:permissions":</span> [
-  <span class="s">"citius:crypto:sign"</span>,
-  <span class="s">"citius:crypto:verify"</span>
-]
-<span class="c">TransformKey</span>  <span class="no">denied</span>, needs citius:keys:rotate</code></pre>
+            <div class="story__io">
+              <div class="story__io-part"><p class="story__io-h">You set</p><dl><div><dt>token grants</dt><dd>citius:crypto:sign, citius:crypto:verify</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">Result</p><dl><div><dt>Sign, Verify</dt><dd class="ok">allowed</dd></div><div><dt>TransformKey</dt><dd class="no">denied: needs citius:keys:rotate</dd></div></dl></div>
+            </div>
           </li>
         </ol>
       </div>
@@ -524,6 +536,7 @@ cargo xtask all</code></pre></div>
 <script src="assets/theme.js?v=2" defer></script>
 <script src="assets/exchange.js" defer></script>
 <script src="assets/hero-art.js?v=4" defer></script>
+<script src="assets/hero-tabs.js?v=2" defer></script>
 <script src="assets/standing-lines.js?v=3" defer></script>
 <script src="assets/statement-art.js?v=3" defer></script>
 <script type="module">
