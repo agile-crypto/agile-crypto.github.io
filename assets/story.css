@@ -1,0 +1,125 @@
+/* The scroll story in "What Citius lets you do" (#how, assets/story.js): the chapters scroll on the left, the
+   stage holds still on the right (on a tablet or phone, at the top) and its sculpture re-forms per chapter.
+   Without script the stage is gone and the chapters read as a list. */
+
+.story__body { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(32px, 4vw, 72px); }
+.story__chapters { grid-column: 1; grid-row: 1; list-style: none; margin: 0; padding: 0; counter-reset: ch; }
+.story__stage { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: calc(var(--nav) + var(--s-5));
+                height: calc(100svh - var(--nav) - 2 * var(--s-5)); min-height: 520px; max-height: 920px; }
+html:not(.js) .story__stage, .story--off .story__stage { display: none; }
+html:not(.js) .story__body, .story--off .story__body { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- the stage: a layer-01 viewport with a dot grid, crop marks, the rail, the chips and the RPC on view */
+.story__frame { position: absolute; inset: 0; overflow: hidden; background: var(--c-layer); border: 1px solid var(--c-line); }
+.story__frame::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle at center, color-mix(in oklab, var(--c-ink) 16%, transparent) 0 1px, transparent 1.5px);
+  background-size: 24px 24px; background-position: 12px 12px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 100%);
+          mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, #000 30%, transparent 100%); }
+.story__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .45s ease; }
+.story__canvas.is-on { opacity: 1; }
+.story__mark { position: absolute; width: 14px; height: 14px; border-color: var(--c-ink-3); border-style: solid; border-width: 0; pointer-events: none; }
+.story__mark--tl { top: 12px; left: 12px; border-top-width: 1px; border-left-width: 1px; }
+.story__mark--tr { top: 12px; right: 12px; border-top-width: 1px; border-right-width: 1px; }
+.story__mark--bl { bottom: 12px; left: 12px; border-bottom-width: 1px; border-left-width: 1px; }
+.story__mark--br { bottom: 12px; right: 12px; border-bottom-width: 1px; border-right-width: 1px; }
+.story__rpc { position: absolute; left: var(--s-6); top: var(--s-6); right: var(--s-6); margin: 0; font: 400 12px/1.4 var(--font-mono); color: var(--c-ink-2);
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.story__rpc::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: var(--s-2); background: var(--c-accent); vertical-align: 1px; }
+.story__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: color-mix(in oklab, var(--c-ink) 8%, transparent); }
+.story__progress i { position: absolute; inset: 0; background: var(--c-accent); transform-origin: left; transform: scaleX(0); }
+
+/* the chips: a Carbon tag pinned beside a point of the sculpture, a hairline to it */
+.story__chip { position: absolute; left: 0; top: 0; z-index: 2; display: inline-flex; align-items: center; gap: var(--s-2); height: 26px; padding: 0 var(--s-3);
+               font: 400 12px/1 var(--font-mono); color: var(--c-ink); background: var(--c-bg); border: 1px solid var(--c-line-strong); white-space: nowrap;
+               opacity: 0; transform: translate(var(--x, 0), var(--y, 0)) translate(14px, -50%) translateY(6px);
+               transition: opacity .28s ease, transform .28s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+.story__chip[data-side="l"] { transform: translate(var(--x, 0), var(--y, 0)) translate(calc(-100% - 14px), -50%) translateY(6px); }
+.story__chip.is-on { opacity: 1; transform: translate(var(--x, 0), var(--y, 0)) translate(14px, -50%); }
+.story__chip[data-side="l"].is-on { transform: translate(var(--x, 0), var(--y, 0)) translate(calc(-100% - 14px), -50%); }
+.story__chip::before { content: ""; position: absolute; top: 50%; width: 14px; height: 1px; background: var(--c-line-strong); }
+.story__chip:not([data-side="l"])::before { right: 100%; }
+.story__chip[data-side="l"]::before { left: 100%; }
+.story__chip i { width: 8px; height: 8px; flex: none; background: var(--story-gray); }
+.story__chip i.m-blue { background: var(--story-blue); }
+.story__chip i.m-teal { background: var(--story-teal); }
+.story__chip i.m-red { background: var(--story-red); }
+.story__chip i.m-ink { background: var(--story-ink); }
+.story__chip b { font-weight: 500; }
+.story__chip span { color: var(--c-ink-2); }
+
+/* the rail: the seven parts as a numbered index in the free corner under the sculpture; the part on view
+   shows its name, the others show it on hover or focus */
+.story__rail { position: absolute; left: var(--s-6); bottom: var(--s-6); z-index: 3; }
+.story__rail ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.story__rail a { position: relative; display: flex; align-items: center; gap: var(--s-3); min-height: 26px; padding-left: var(--s-4);
+                 font: 400 12px/1 var(--font-mono); color: var(--c-ink-3); text-decoration: none; transition: color .2s ease; }
+.story__rail a::before { content: ""; position: absolute; left: 0; top: 50%; width: 2px; height: 6px; background: var(--c-line-strong); transform: translateY(-50%); transition: height .25s ease, background-color .25s ease; }
+.story__rail a span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; font: 400 13px/1.2 var(--font-text); color: var(--c-ink-2);
+                      transition: max-width .35s ease, opacity .25s ease; }
+.story__rail a:hover, .story__rail a:focus-visible { color: var(--c-ink); }
+.story__rail a:hover span, .story__rail a:focus-visible span { max-width: 16em; opacity: 1; }
+.story__rail a.is-active { color: var(--c-ink); }
+.story__rail a.is-active::before { height: 16px; background: var(--c-accent); }
+.story__rail a.is-active span { max-width: 16em; opacity: 1; font-weight: 600; color: var(--c-ink); }
+.story__name { display: none; }
+
+/* ---- the chapters: each one screen-ish tall, its words in the middle; the one on view in full ink */
+.story__ch { position: relative; min-height: 80svh; display: flex; flex-direction: column; justify-content: center; gap: var(--s-4);
+             padding-block: var(--s-8); max-width: 36rem; scroll-margin-top: calc(var(--nav) + var(--s-5)); transition: opacity .35s ease; }
+.story__ch:first-child { min-height: 68svh; }
+.story.is-live .story__ch:not(.is-active) { opacity: .3; }
+.story__ch .story__kicker { display: inline-flex; align-items: center; gap: var(--s-3); margin: 0; font: 400 14px/1.4 var(--font-mono); color: var(--c-link); }
+.story__ch .story__kicker::before { counter-increment: ch; content: counter(ch, decimal-leading-zero); color: var(--c-ink-3); }
+.story__ch h3 { margin: 0; font: 300 clamp(28px, 1.2vw + 20px, 40px)/1.15 var(--font-display); letter-spacing: 0; text-wrap: balance; }
+.story__ch p { margin: 0; font-size: var(--t-lead); line-height: 1.55; color: var(--c-ink-2); max-width: 46ch; }
+.story__code { margin: var(--s-3) 0 0; padding: var(--s-4) var(--s-5); background: var(--c-layer); border-left: 0; overflow-x: auto;
+               font: 400 13px/1.6 var(--font-mono); color: var(--c-ink); white-space: pre; tab-size: 2; max-width: 100%; }
+.story__code .c { color: var(--c-ink-3); }
+.story__code .s { color: var(--c-ink); }
+.story__code .k { color: var(--c-link); }
+.story__code .ok { color: var(--c-ok); }
+.story__code .no { color: var(--c-no); }
+.story__foot { margin-top: var(--s-8); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); }
+
+/* ---- 1024 to 1279: a narrower stage, the rail shorter */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .story__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+/* a short screen: the index steps closer together */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .story__rail a { min-height: 21px; }
+  .story__rail { bottom: var(--s-5); }
+}
+
+/* ---- tablets and phones: the stage sticks under the bar across the screen, the chapters pass under it */
+@media (max-width: 1023px) {
+  .story__body { display: block; }
+  .story__stage { position: sticky; top: var(--nav); z-index: 4; height: min(46svh, 460px); min-height: 300px; max-height: none;
+                  margin-inline: calc(-1 * var(--gut)); }
+  .story__frame { border-inline: 0; }
+  .story__rail { display: none; }
+  .story__name { display: block; position: absolute; top: var(--s-4); left: var(--gut); right: var(--gut); z-index: 3; font: 600 14px/1.3 var(--font-text); color: var(--c-ink); }
+  .story__rpc { left: var(--gut); right: var(--gut); top: auto; bottom: var(--s-4); }
+  .story__mark { display: none; }
+  .story__chapters { position: relative; z-index: 1; }
+  .story__ch { min-height: 58svh; justify-content: flex-start; padding-block: var(--s-7) var(--s-8); scroll-margin-top: calc(var(--nav) + min(46svh, 460px)); }
+  .story__ch:first-child { min-height: 50svh; }
+  .story__ch:last-child { min-height: 50svh; }
+  .story__chip { height: 24px; font-size: 11px; padding: 0 var(--s-2); }
+}
+@media (max-width: 639px) {
+  .story__stage { height: min(44svh, 380px); min-height: 280px; }
+  .story__ch { scroll-margin-top: calc(var(--nav) + min(44svh, 380px)); }
+  .story__ch h3 { font-size: 26px; }
+  .story__ch p { font-size: 16px; }
+  .story__code { font-size: 12px; padding: var(--s-3) var(--s-4); margin-inline: calc(-1 * var(--gut) + var(--s-3)); }
+  .story__chip span { display: none; }
+}
+/* the snippets are set to 46 characters a line, so they fit a 390 phone; a narrower one gets a smaller size */
+@media (max-width: 379px) { .story__code { font-size: 11px; } }
+
+/* ---- reduced motion: the stage still follows the chapters, one still picture each, nothing glides */
+@media (prefers-reduced-motion: reduce) {
+  .story__ch, .story__chip, .story__canvas, .story__rail a, .story__rail a::before { transition: none; }
+}
