@@ -207,8 +207,12 @@ html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
    the open menu it is a labelled row under the buttons, so a phone can always reach it */
 @media (max-width: 1023px) {
   .nav:not(.is-open) .nav__actions > .theme-toggle { display: inline-grid; }
+  /* in the open menu's bottom bar the switch shares GitHub's row, so the bar keeps the height the kit leaves room for
+     (.nav__links pads its foot by the bar) and never covers the last menu link */
+  .nav.is-open .nav__actions { grid-template-columns: 1fr 1fr; }
+  .nav.is-open .nav__actions > .btn { grid-column: 1 / -1; }
   .nav.is-open .nav__actions > .theme-toggle { display: inline-flex; order: 3; width: 100%; height: var(--btn-h, 48px); gap: var(--s-2);
-    align-items: center; justify-content: center; font: inherit; font-size: var(--t-body); border: 1px solid var(--c-line); }
+    align-items: center; justify-content: center; font: inherit; font-size: var(--t-body); }
   .nav.is-open .theme-toggle__label { display: inline; }
   .nav__actions { gap: var(--s-2); }
 }

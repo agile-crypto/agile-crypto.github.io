@@ -73,5 +73,8 @@ Keep the page cheap on machines without a GPU, where the browser draws everythin
 ## Preview
 
 ```sh
-python3 -m http.server 8000    # then open http://localhost:8000/
+python3 tools/serve.py . 8000    # then open http://localhost:8000/
 ```
+
+`tools/serve.py` is `python3 -m http.server` that sends `Cache-Control: no-cache`, so the browser never shows an
+old copy of a page or script you have just changed. With the plain server, reload with Ctrl+Shift+R after a change.
