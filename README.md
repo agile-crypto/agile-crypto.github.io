@@ -8,7 +8,7 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
 | File | What it holds |
 |---|---|
 | `index.html` | The landing page: the statement, what Citius lets you do (the scroll story), the catalog, components, research, contributing |
-| `get-started.html` | Quickstart (grpcurl against citius-server), deployment modes, C in-process, install, documentation links |
+| `get-started.html` | Quickstart (grpcurl against citius-server), C in-process, install, documentation links |
 | `templates.html` | What a template records, how a key request selects one, template status, the discovery RPCs |
 | `releases.html` | Components, their versions and the spec each follows |
 | `research.html` | The two arXiv papers and BibTeX |
@@ -41,7 +41,7 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
   providers, access control, authorization) as the visitor scrolls. The point clouds are built, and the lite
   stills painted, in a Web Worker; WebGL moves the points on the GPU with one draw call a frame, and nothing is
   drawn while the page is still. `?story=2d` shows the stills. Without JavaScript the chapters read as text.
-- `assets/media/`, `assets/media.js`: the animated figures (template entry, intent to template, deployment modes) as
+- `assets/media/`, `assets/media.js`: the animated figures (template entry, intent to template; deployment modes is built but hidden: `SHOW_DEPLOY` in `tools/build_pages.py`) as
   MP4 per theme, with a WebP poster of the last frame. The player plays a figure once when it is in view, only on the
   `full` motion tier, without reduced motion and on screens 720 px or wider; otherwise the Play button plays it (full
   screen on a phone).

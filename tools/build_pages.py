@@ -15,6 +15,9 @@ KIT_PATCH = _m.group(0)
 
 # the project's status, said the same way on every page (the home page's hero and footer say it too)
 BETA = 'end of January 2027'
+# the deployment modes section of get-started.html (and its links and figure); hidden for now
+SHOW_DEPLOY = False
+DEPLOY_LINK = '<li><a href="get-started.html#deploy">Deployment modes</a></li>' if SHOW_DEPLOY else ''
 STATUS_HTML = f'<p class="status-line"><span class="status-tag">Work in progress</span> A beta release is planned for the {BETA}. Until then, the API and the components can change.</p>'
 
 HEAD = '''<!doctype html>
@@ -89,7 +92,7 @@ FOOT = f'''<footer class="doc-foot ground-inverse" id="contact">
         <p class="footer__lede">An intent-based cryptography API from IBM Research Europe, Zurich.</p>
         <p class="footer__status">Work in progress. Beta planned for the {BETA}.</p>
       </div>
-      <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#deploy">Deployment modes</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
+      <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li>{DEPLOY_LINK}<li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="templates.html">Templates</a></li><li><a href="releases.html">Releases</a></li><li><a href="{GH}/api">API specification</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="research.html">Research</a></li><li><a href="contribute.html">Contributing</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="contribute.html#security">Security</a></li><li><a href="contribute.html#community">Community</a></li><li><a href="{GH}">GitHub</a></li></ul></div>
@@ -277,7 +280,8 @@ DEPLOY_ROWS = [
     ('4b', 'Hybrid, central keys and policy', 'Keys are released to an attested local runtime that does the crypto.', 'Design only, not built yet'),
 ]
 deploy_trs = '\n'.join(f'            <tr><td>{n}</td><td>{m}</td><td>{w}</td><td>{s}</td></tr>' for n, m, w, s in DEPLOY_ROWS)
-gs.append(sec_fig('deploy', 'Deployment modes: where each part runs', '''        <p>Citius has four parts: identity and access, policy, key management and the crypto provider. Each part can run next to the application or as a central service. The combination is the deployment mode. The application calls the same API in every mode, so you can change the mode without changing the application.</p>''',
+if SHOW_DEPLOY:
+  gs.append(sec_fig('deploy', 'Deployment modes: where each part runs', '''        <p>Citius has four parts: identity and access, policy, key management and the crypto provider. Each part can run next to the application or as a central service. The combination is the deployment mode. The application calls the same API in every mode, so you can change the mode without changing the application.</p>''',
     clip('deployment-modes', 'The four parts of Citius move between a local column next to the application and a central column: embedded, sidecar, central service, and two hybrid modes where policy, or policy and keys, are central.',
          'The five deployment modes as placements of the four parts. The application and its call never move.'),
     f'''        <div class="table-scroll"><table class="doc-table">
@@ -366,7 +370,7 @@ gs.append(sec('docs', 'Documentation', f'''        <p>The reference documentatio
 '''))
 page('get-started.html', None, 'Get started with Citius: quickstart, installation and documentation',
      'Run the Citius reference server, create a key from a scope, sign, and move the key to ML-DSA. Or link libagilecrypto into a C program.',
-     'Get started with Citius', 'Run the reference server and sign with a key that you create from a scope. Or link the C library into your process. Then find the reference documentation.', gs, extra=CLIP_SCRIPTS)
+     'Get started with Citius', 'Run the reference server and sign with a key that you create from a scope. Or link the C library into your process. Then find the reference documentation.', gs, extra=CLIP_SCRIPTS if SHOW_DEPLOY else '')
 
 # ---------------------------------------------------------------- releases.html
 comp_rows = [
