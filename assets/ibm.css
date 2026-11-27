@@ -1,6 +1,6 @@
-/* IBM theme for the Citius site: Carbon for IBM.com tokens (white theme with Gray 100 bands),
-   IBM Plex Sans and IBM Plex Mono, square corners, Carbon buttons. Loads after site.css.
-   Carbon (Apache-2.0) and IBM Plex (OFL) are open; no IBM logo or 8-bar mark is used. */
+]633;E;printf '/* IBM theme for the Citius site: Carbon for IBM.com tokens in two themes (White and Gray 100), IBM Plex Sans\\n   and IBM Plex Mono, square corners, Carbon buttons. Loads after site.css. Carbon (Apache-2.0) and IBM Plex (OFL)\\n   are open\x3b no IBM logo or 8-bar mark is used. */\\n';c812fdff-ea2a-4803-82cd-679edfe70703]633;C/* IBM theme for the Citius site: Carbon for IBM.com tokens in two themes (White and Gray 100), IBM Plex Sans
+   and IBM Plex Mono, square corners, Carbon buttons. Loads after site.css. Carbon (Apache-2.0) and IBM Plex (OFL)
+   are open; no IBM logo or 8-bar mark is used. */
 
 /* ---- IBM Plex, self-hosted */
 @font-face {
@@ -86,46 +86,131 @@
 }
 
 
-/* ---- Carbon colour tokens (white theme; Gray 100 for inverse bands) */
+/* ---- Theme tokens: Carbon White (light) and Carbon Gray 100 (dark).
+   <html data-theme="light|dark"> is set before the first paint by the inline line in <head> (the visitor's
+   choice from localStorage, else prefers-color-scheme); assets/theme.js switches it. Every colour on the
+   site comes from these tokens, so a component never carries a hex of its own. */
 :root {
-  --p-bg: #ffffff;            /* background */
-  --p-surface: #f4f4f4;       /* layer-01, Gray 10 */
-  --p-ink: #161616;           /* text-primary, Gray 100 */
-  --p-muted: #525252;         /* text-secondary, Gray 70 */
-  --p-accent: #0f62fe;        /* interactive, Blue 60 */
-  --p-accent-ink: #ffffff;
-  --p-action: #0f62fe; --p-action-ink: #ffffff;
-  --p-inv-bg: #161616; --p-inv-surface: #262626; --p-inv-ink: #f4f4f4; --p-inv-muted: #c6c6c6;
-  --p-inv-accent: #78a9ff; --p-inv-accent-ink: #161616; --p-inv-action: #0f62fe; --p-inv-action-ink: #ffffff;
+  color-scheme: light;
+  --c-bg: #ffffff;            /* background */
+  --c-layer: #f4f4f4;         /* layer-01 */
+  --c-layer-2: #e8e8e8;       /* layer-02 */
+  --c-code: #ffffff;          /* a window or field on a layer */
+  --c-ink: #161616;           /* text-primary */
+  --c-ink-2: #525252;         /* text-secondary */
+  --c-ink-3: #6f6f6f;         /* text-helper */
+  --c-line: #e0e0e0;          /* border-subtle */
+  --c-line-strong: #c6c6c6;   /* border-strong */
+  --c-accent: #0f62fe;        /* interactive, button-primary */
+  --c-accent-hover: #0050e6;
+  --c-accent-active: #002d9c;
+  --c-on-accent: #ffffff;
+  --c-accent-soft: #edf5ff;   /* Blue 10 */
+  --c-link: #0f62fe;
+  --c-link-hover: #0043ce;
+  --c-focus: #0f62fe;
+  --c-focus-inset: #ffffff;
+  --c-btn2: #393939;          /* button-secondary */
+  --c-btn2-hover: #474747;
+  --c-btn2-active: #6f6f6f;
+  --c-band: #161616;          /* the statement and the footer */
+  --c-band-layer: #262626;
+  --c-band-head: #ffffff;
+  --c-band-ink: #f4f4f4;
+  --c-band-ink-2: #c6c6c6;
+  --c-band-line: #393939;
+  --c-band-link: #78a9ff;
+  --c-band-link-hover: #a6c8ff;
+  --c-sel: #d0e2ff;
+  --c-sel-ink: #161616;
+  --c-add: #defbe6;  --c-add-ink: #198038;     /* Green 10 / 60 */
+  --c-del: #fff1f1;  --c-del-ink: #da1e28;     /* Red 10 / 60 */
+  --c-ok: #198038;  --c-warn: #8e6a00;  --c-no: #da1e28;
+  --c-note: #edf5ff; --c-note-line: #a6c8ff;
+  --c-scroll: #8d8d8d;
+  --c-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 12px 32px -16px rgb(0 0 0 / .22);
+  /* the generative pieces and the scroll story read these */
+  --art-bg: #ffffff; --art-1: #a8a8a8; --art-2: #0f62fe; --art-3: #009d9a;
+  --band-art-1: #6f6f6f; --band-art-2: #4589ff; --band-art-3: #08bdba; --band-art-line: #f4f4f4;
+  --story-ink: #161616; --story-gray: #8d8d8d; --story-blue: #0f62fe; --story-teal: #009d9a; --story-dust: #a8a8a8; --story-red: #da1e28;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --c-bg: #161616;
+  --c-layer: #262626;
+  --c-layer-2: #393939;
+  --c-code: #1c1c1c;
+  --c-ink: #f4f4f4;
+  --c-ink-2: #c6c6c6;
+  --c-ink-3: #a8a8a8;
+  --c-line: #393939;
+  --c-line-strong: #6f6f6f;
+  --c-accent: #0f62fe;
+  --c-accent-hover: #0050e6;
+  --c-accent-active: #002d9c;
+  --c-on-accent: #ffffff;
+  --c-accent-soft: #001d6c;   /* Blue 90 */
+  --c-link: #78a9ff;
+  --c-link-hover: #a6c8ff;
+  --c-focus: #ffffff;
+  --c-focus-inset: #161616;
+  --c-btn2: #6f6f6f;
+  --c-btn2-hover: #5e5e5e;
+  --c-btn2-active: #393939;
+  --c-band: #0b0b0b;          /* a step under the page, as the kit's dark footer is */
+  --c-band-layer: #1c1c1c;
+  --c-band-line: #2e2e2e;
+  --c-sel: #0043ce;
+  --c-sel-ink: #ffffff;
+  --c-add: rgb(36 161 72 / .2);  --c-add-ink: #42be65;
+  --c-del: rgb(250 77 86 / .18); --c-del-ink: #ff8389;
+  --c-ok: #42be65;  --c-warn: #f1c21b;  --c-no: #ff8389;
+  --c-note: #001d6c; --c-note-line: #0043ce;
+  --c-scroll: #6f6f6f;
+  --c-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 16px 40px -16px rgb(0 0 0 / .7);
+  --art-bg: #161616; --art-1: #525252; --art-2: #4589ff; --art-3: #08bdba;
+  --band-art-1: #525252; --band-art-2: #4589ff; --band-art-3: #08bdba;
+  --story-ink: #f4f4f4; --story-gray: #8d8d8d; --story-blue: #4589ff; --story-teal: #08bdba; --story-dust: #6f6f6f; --story-red: #ff8389;
+}
+
+/* ---- the kit reads its palette from these (system.css --p-*, the lit ground behind drawn UI) */
+:root {
+  --p-bg: var(--c-bg); --p-surface: var(--c-layer); --p-ink: var(--c-ink); --p-muted: var(--c-ink-2);
+  --p-accent: var(--c-accent); --p-accent-ink: var(--c-on-accent); --p-action: var(--c-accent); --p-action-ink: var(--c-on-accent);
+  --p-inv-bg: var(--c-band); --p-inv-surface: var(--c-band-layer); --p-inv-ink: var(--c-band-ink); --p-inv-muted: var(--c-band-ink-2);
+  --p-inv-accent: var(--c-band-link); --p-inv-accent-ink: var(--c-band); --p-inv-action: var(--c-accent); --p-inv-action-ink: var(--c-on-accent);
   --font-display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --font-text: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", Menlo, Courier, monospace;
   --display-weight: 300;      /* Carbon expressive display: Plex Sans Light */
   --display-tracking: 0;
   --display-tracking-xl: -0.01em;
-  --line: #e0e0e0;            /* border-subtle-01, Gray 20 */
-  --line-strong: #c6c6c6;     /* border-strong, Gray 30 */
 }
-/* the lit ground behind drawn UI becomes Carbon layer-01 */
-html[data-ground="sage"] { --ground-bg: #f4f4f4; --ground-surface: #ffffff; --ground-ink: #161616; --ground-muted: #525252; --ground-accent: #0f62fe; }
-.ground-inverse { --line: #393939; --line-strong: #525252; }
+:root, .ground-base, .ground-surface { --line: var(--c-line); --line-strong: var(--c-line-strong); }
+.ground-inverse { --line: var(--c-band-line); --line-strong: color-mix(in oklab, var(--c-band-ink) 28%, transparent); }
+html[data-ground] { --ground-bg: var(--c-layer); --ground-surface: var(--c-code); --ground-ink: var(--c-ink); --ground-muted: var(--c-ink-2); --ground-accent: var(--c-accent); }
+html { background: var(--c-bg); }
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after { transition: none !important; }
+
 /* Carbon is square: no radius anywhere */
 html[data-radius] { --r-sm: 0; --r-md: 0; --r-lg: 0; --r-btn: 0; --p-r: 0; --u-r: 0; }
-.panel, .hero__art, .frame, .card, .ui, .ui-panel, .app.ui, .key-card, .vis-row, .vis-ver, .vis-prov, .vis-arrow,
-.table-scroll, pre.block, .note, .copy-btn, .filters button, .ui-chip, .key-card__chip, .ui-code__tab, .ly-piece { border-radius: 0 !important; }
+.panel, .hero__art, .frame, .card, .ui, .ui-panel, .app.ui, .key-card, .table-scroll, pre.block, .note, .copy-btn,
+.filters button, .ui-chip, .key-card__chip, .ui-code__tab, .ly-piece { border-radius: 0 !important; }
 body { font-family: var(--font-text); }
 h1, h2, h3 { font-family: var(--font-display); }
 h1, .mo-la__type, .hero h1 { font-weight: 300; letter-spacing: 0; }
 main h2 { font-weight: 300; letter-spacing: 0; }
-h3, .card > h3, .faq h3 { font-weight: 600; letter-spacing: 0; }
+h3, .card > h3 { font-weight: 600; letter-spacing: 0; }
 .t-lead, .hero__lead { font-weight: 400; }
 strong, b { font-weight: 600; }
 
-/* ---- UI shell masthead: white, 48px links, a Gray 20 rule under it */
-header.nav { background: #ffffff; border-bottom: 1px solid #e0e0e0; box-shadow: none; }
+/* ---- UI shell masthead: the page's ground, a hairline under it */
+header.nav { background: var(--c-bg); border-bottom: 1px solid var(--c-line); box-shadow: none; transition: background-color .25s ease, border-color .25s ease; }
+.nav__menu { background: var(--c-bg); border-color: var(--c-line); }
 .nav__logo { font-weight: 600; letter-spacing: 0; }
 .nav__link { font-weight: 400; }
-.nav__link[aria-current="page"]::after, .nav__link::before { background: #0f62fe; height: 2px; border-radius: 0; }
+.nav__link[aria-current="page"]::after, .nav__link::before { background: var(--c-accent); height: 2px; border-radius: 0; }
+html[data-theme="dark"] .nav__link[aria-current="page"]::after, html[data-theme="dark"] .nav__link::before { background: var(--c-link); }
 
 /* ---- Carbon buttons: rectangular, 48px, label left, icon right */
 html[data-buttons] .btn {
@@ -133,131 +218,105 @@ html[data-buttons] .btn {
   justify-content: space-between; gap: var(--s-7); padding: 0 var(--s-4) 0 var(--s-4);
   font: 400 var(--t-body)/1.29 var(--font-text); letter-spacing: 0.01em;
 }
-html[data-buttons] .btn--primary { background: #0f62fe; color: #ffffff; }
-html[data-buttons] .btn--primary:hover { background: #0050e6; }
-html[data-buttons] .btn--primary:active { background: #002d9c; }
-html[data-buttons] .btn--secondary { background: #393939; color: #ffffff; border-color: transparent; }
-html[data-buttons] .btn--secondary:hover { background: #474747; border-color: transparent; }
-html[data-buttons] .btn--secondary:active { background: #6f6f6f; }
+html[data-buttons] .btn--primary { background: var(--c-accent); color: var(--c-on-accent); }
+html[data-buttons] .btn--primary:hover { background: var(--c-accent-hover); }
+html[data-buttons] .btn--primary:active { background: var(--c-accent-active); }
+html[data-buttons] .btn--secondary { background: var(--c-btn2); color: #ffffff; border-color: transparent; }
+html[data-buttons] .btn--secondary:hover { background: var(--c-btn2-hover); border-color: transparent; }
+html[data-buttons] .btn--secondary:active { background: var(--c-btn2-active); }
 html[data-buttons] .btn:active { transform: none; }
 html[data-buttons] .btn--primary::after { content: none; }
 html[data-buttons] .btn .m-arrow { width: 16px; height: 16px; stroke-width: 1.4; margin-right: 0; }
 html[data-buttons] .btn--xl { height: 64px; font-size: 20px; padding-inline: var(--s-5); }
-.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid #0f62fe; outline-offset: -2px; box-shadow: inset 0 0 0 1px #ffffff; }
+html[data-buttons] .btn--secondary, html[data-buttons] .btn--secondary:hover { text-decoration: none; }
+.btn:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; box-shadow: inset 0 0 0 1px var(--c-focus-inset); }
 .ground-inverse .btn:focus-visible, .ground-inverse a:focus-visible { outline-color: #ffffff; box-shadow: inset 0 0 0 1px #161616; }
 .btn-row { gap: 1px; }
 .nav__actions .btn { min-width: 0; }
-
-/* ---- links: Carbon link, Blue 60, underline on hover */
-.link, main a.link { color: #0f62fe; text-decoration: none; background-image: none; }
-.link:hover { color: #0043ce; text-decoration: underline; }
-.ground-inverse .link { color: #78a9ff; }
-.ground-inverse .link:hover { color: #a6c8ff; }
-.link .m-arrow, .link svg { stroke: currentColor; }
-
-/* ---- the statement and the closing footer as Gray 100 bands (IBM.com's dark bands) */
-#principle { background: #161616; color: #f4f4f4; }
-#principle .mo-la__type { color: #ffffff; }
-#principle .mo-la__sub { color: #c6c6c6; }
-
-/* ---- drawn UI in Carbon tones */
-.key-card { background: #161616; color: #f4f4f4; border: 0; }
-.key-card__line, .key-card__v { color: #c6c6c6; }
-.key-card__line:nth-child(3) { color: #ffffff; }
-.key-card__chip { background: #0f62fe; color: #ffffff; }
-.vis-row, .vis-ver, .vis-prov { background: #ffffff; border-color: #e0e0e0; }
-.vis-row--on, .vis-ver--on, .vis-prov--on { border-color: #0f62fe; }
-.vis-arrow { background: transparent; padding-left: 0; }
-.diff-win .ui-code__ln.is-del { background: #fff1f1; }   /* Red 10 */
-.diff-win .ui-code__ln.is-add { background: #defbe6; }   /* Green 10 */
-.diff-win .ui-code__ln.is-del::before { color: #da1e28; } /* Red 60 */
-.diff-win .ui-code__ln.is-add::before { color: #198038; } /* Green 60 */
-.state--yes { color: #198038; }
-.state--part { color: #8e6a00; }
-.comp-dg .dg { --dg-line: #8d8d8d; --dg-faint: #c6c6c6; }
-
-/* ---- sub-pages */
-pre.block { background: #f4f4f4; border: 0; border-left: 0; }
-.doc-table thead th { background: #e0e0e0; color: #161616; font-weight: 600; }
-.doc-table th, .doc-table td { border-bottom-color: #e0e0e0; }
-.table-scroll { border: 0; }
-.note { background: #edf5ff; border: 1px solid #a6c8ff; }   /* Blue 10 / Blue 30 */
-.copy-btn { background: #ffffff; border-color: #c6c6c6; }
-.doc-hero { background: #f4f4f4; }
-.doc-sec { border-top-color: #e0e0e0; }
-
-/* ---- browser surfaces in Carbon colours */
-::selection { background: #d0e2ff; color: #161616; }   /* Blue 20 */
-html { accent-color: #0f62fe; caret-color: #0f62fe; scrollbar-color: #8d8d8d #f4f4f4; }
 .btn.btn--secondary { box-shadow: none; }
-/* Carbon layers are flat: a hairline border, no drop shadow */
-.ui, .ui-panel, .app.ui, .key-card, .diff-win, .ly-piece { --u-shadow: none; --u-shadow-sm: none; box-shadow: none !important; }
-.ui-panel, .app.ui { border: 1px solid #e0e0e0; }
-.why-rows .rows__name, .path-rows__name, .comp__name { font-weight: 600; }
-.ui-dots { display: none; }
-/* Plex sets wider than the old face: two tablet sections need a few pixels back */
-@media (min-width: 1024px) and (max-width: 1279px) { #contribute .panel { --p-h: 344px; } }
-@media (max-width: 1023px) { .diff-panel { min-height: 376px; } }
-/* type sizes tuned for Plex Sans Light, which sets wider */
-#principle .mo-la__type { font-size: min(clamp(52px, 9.6vw, 168px), 22vh); max-width: 17ch; }
-@media (max-width: 639px) { #principle .mo-la__type { font-size: min(clamp(44px, 13vw, 84px), 11vh); } }
-.hero--collage h1 { font-size: calc(var(--ly-h1-col) * 0.9); }
-@media (max-width: 639px) { .diff-win .ui-chip { display: none; } }
-@media (max-width: 639px) { .hero__art .ui-code__ln[data-n="21"] { display: none; } .hero__art .ui-code__pre { font-size: 12px; } }
-@media (max-width: 639px) { .hero__art .ui-code__pre { line-height: 18px; } .hero__art .ui-code__ln { line-height: 18px; } }
-/* Carbon link-with-icon: no resting underline, underline on hover, a drawn arrow icon (not a text glyph) */
+
+/* ---- links: the Carbon link with an arrow icon, no resting underline */
 html .link, html:not([data-motion="off"]) .link, html:not([data-motion="off"]) .link:is(:hover, :focus-visible) {
-  background-image: none !important; background-size: 0 0 !important; text-decoration: none; font-weight: 400; color: #0f62fe;
+  background-image: none !important; background-size: 0 0 !important; text-decoration: none; font-weight: 400; color: var(--c-link);
 }
-html .link:hover { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; color: #0043ce; }
+html .link:hover { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 3px; color: var(--c-link-hover); }
+.link .m-arrow, .link svg { stroke: currentColor; }
 .link::after {
   content: ""; width: 16px; height: 16px; flex: none; background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 6l-1.43 1.393L24.15 15H4v2h20.15l-7.58 7.573L18 26l10-10L18 6z'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M18 6l-1.43 1.393L24.15 15H4v2h20.15l-7.58 7.573L18 26l10-10L18 6z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.ground-inverse .link, .ground-inverse .link:hover { color: #78a9ff; }
+.ground-inverse .link, .ground-inverse .link:hover { color: var(--c-band-link); }
+.ground-inverse .link:hover { color: var(--c-band-link-hover); }
 .rows__name.link { justify-self: start; }
-/* Carbon footer: 14px semibold column heads, body-size lede */
-.doc-foot .footer__col h3, .closing .footer__col h3 { font: 600 14px/1.29 var(--font-text); letter-spacing: 0.16px; color: #f4f4f4; }
-.doc-foot .footer__lede { font: 400 16px/1.5 var(--font-text); color: #c6c6c6; max-width: 32ch; }
-.doc-foot a { color: #c6c6c6; } .doc-foot a:hover { color: #ffffff; }
-.doc-foot .nav__logo { color: #ffffff; }
-html[data-buttons] .btn--secondary, html[data-buttons] .btn--secondary:hover { text-decoration: none; }
 
-/* ---- hero background: Graceful Exchange (assets/hero-art.js) behind the hero, never behind the words */
+/* ---- the bands: the statement and the closing footer */
+#principle { background: var(--c-band); color: var(--c-band-ink); }
+#principle .mo-la__type { color: var(--c-band-head); }
+#principle .mo-la__sub { color: var(--c-band-ink-2); }
+footer.closing.footer--dark, .doc-foot.ground-inverse { background: var(--c-band); color: var(--c-band-ink); }
+/* a heading and its lead on a band take the band's inks, not the page's (site.css sets .section-head p in page ink) */
+.ground-inverse :is(h2, h3) { color: var(--c-band-head); }
+.ground-inverse :is(.section-head p, .t-lead) { color: var(--c-band-ink-2); }
+html[data-tone="dark"] .footer--dark { --bg: var(--c-band); border-top: 1px solid var(--c-band-line); }
+.doc-foot .footer__col h3, .closing .footer__col h3 { font: 600 14px/1.29 var(--font-text); letter-spacing: 0.16px; color: var(--c-band-ink); }
+.doc-foot .footer__lede { font: 400 16px/1.5 var(--font-text); color: var(--c-band-ink-2); max-width: 32ch; }
+.doc-foot a { color: var(--c-band-ink-2); } .doc-foot a:hover { color: #ffffff; }
+.doc-foot .nav__logo { color: #ffffff; }
+
+/* ---- drawn UI in Carbon tones */
+.key-card { background: var(--c-band); color: var(--c-band-ink); border: 0; }
+html[data-theme="dark"] .key-card { background: var(--c-layer-2); }
+.key-card__line, .key-card__v { color: var(--c-band-ink-2); }
+.key-card__line:nth-child(3) { color: #ffffff; }
+.key-card__chip { background: var(--c-accent); color: #ffffff; }
+.diff-win .ui-code__ln.is-del { background: var(--c-del); }
+.diff-win .ui-code__ln.is-add { background: var(--c-add); }
+.diff-win .ui-code__ln.is-del::before { color: var(--c-del-ink); }
+.diff-win .ui-code__ln.is-add::before { color: var(--c-add-ink); }
+.state--yes { color: var(--c-ok); }
+.state--part { color: var(--c-warn); }
+.state--no { color: var(--c-ink-3); }
+.comp-dg .dg { --dg-line: var(--c-ink-3); --dg-faint: var(--c-line-strong); }
+html[data-theme="dark"] .comp-dg .dg { --dg-line: #8d8d8d; --dg-faint: #525252; }
+
+/* ---- sub-pages */
+pre.block { background: var(--c-layer); border: 0; }
+.doc-table thead th { background: var(--c-layer-2); color: var(--c-ink); font-weight: 600; }
+.doc-table th, .doc-table td { border-bottom-color: var(--c-line); }
+.table-scroll { border: 0; }
+.note { background: var(--c-note); border: 1px solid var(--c-note-line); }
+.copy-btn { background: var(--c-bg); border-color: var(--c-line-strong); color: var(--c-ink); }
+.doc-hero { background: var(--c-layer); }
+.doc-sec { border-top-color: var(--c-line); }
+
+/* ---- browser surfaces */
+::selection { background: var(--c-sel); color: var(--c-sel-ink); }
+html { accent-color: var(--c-accent); caret-color: var(--c-accent); scrollbar-color: var(--c-scroll) var(--c-layer); }
+/* Carbon layers are flat: a hairline border, no drop shadow */
+.ui, .ui-panel, .app.ui, .key-card, .diff-win, .ly-piece { --u-shadow: none; --u-shadow-sm: none; box-shadow: none !important; }
+.ui-panel, .app.ui { border: 1px solid var(--c-line); }
+.why-rows .rows__name, .path-rows__name, .comp__name { font-weight: 600; }
+.ui-dots { display: none; }
+
+/* one-tone marks (GitHub, Rust): black on the light theme, white on the dark one and on the bands */
+html[data-theme="dark"] .ic-ink, .ground-inverse .ic-ink { filter: invert(1); }
+html[data-theme="dark"] .ic-paper { filter: none; }
+
+/* ---- the hero background: Graceful Exchange (assets/hero-art.js) behind the hero, never behind the words */
 .hero { position: relative; overflow: hidden; isolation: isolate; }
-.hero > .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block;
+.hero > .hero-art { position: absolute; inset: 0; top: var(--nav); width: 100%; height: calc(100% - var(--nav)); z-index: 0; pointer-events: none; display: block; overflow: hidden; contain: strict;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 40%, rgba(0,0,0,.55) 52%, #000 66%);
           mask-image: linear-gradient(to right, transparent 0%, transparent 40%, rgba(0,0,0,.55) 52%, #000 66%); }
+/* the weave is painted once onto a strip wider than the hero and slides under the still mask: no repainting per frame;
+   when it holds still it is an image of itself (assets/hero-art.js) */
+.hero > .hero-art > :is(canvas, img) { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.hero > .hero-art > canvas { will-change: transform; }
 .hero > .wrap { position: relative; z-index: 1; }
-@media (max-width: 1023px) {
-  .hero > .hero-art { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 58%, #000 74%);
-                              mask-image: linear-gradient(to bottom, transparent 0%, transparent 58%, #000 74%); }
-}
-@media (max-width: 639px) {
-  .hero > .hero-art { -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 66%, #000 80%);
-                              mask-image: linear-gradient(to bottom, transparent 0%, transparent 66%, #000 80%); }
-}
 /* the code window floats over the weave: its frame is see-through, the window itself stays solid */
 .hero .hero__art { background: transparent; }
-.hero .hero__art .ui-code { background: #ffffff; border: 1px solid #e0e0e0; }
-/* the art starts under the bar, never behind it; the floating window lines up with the headline */
-.hero > .hero-art { top: var(--nav); height: calc(100% - var(--nav)); }
+.hero .hero__art .ui-code { background: var(--c-code); border: 1px solid var(--c-line); }
+html[data-theme="dark"] .hero .hero__art .ui-code { background: var(--c-layer); }
 @media (min-width: 1024px) { .hero .hero__art > .ly-piece--main { top: 0; } }
-/* a phone has no free ground beside the words and the window: the art rests there */
-@media (max-width: 639px) { .hero > .hero-art { display: none; } }
-
-/* ---- the key: the 3D stage in the key-versions card (assets/key3d.js) */
-.panel.key3d { overflow: hidden; }
-.key3d__stage { position: absolute; inset: 0; }
-.key3d__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; }
-.key3d--ready .key3d__stage canvas { opacity: 1; }
-.key3d__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.key3d--ready .key3d__poster { opacity: 0; }   /* an instant swap: the poster is the first frame */
-.key3d--still .key3d__stage canvas { display: none; }
-/* below 1280 the diff's long label goes; the tab keeps "PKCS#11" */
-@media (max-width: 1279px) { .diff-win .ui-chip { display: none; } }
-/* tablets, like phones, have no free ground beside the hero's words and window: the art rests */
+/* tablets and phones have no free ground beside the words and the window: the art rests */
 @media (max-width: 1023px) { .hero > .hero-art { display: none; } }
-/* phones: the label column fits "EvaluatePolicy" */
-@media (max-width: 639px) { .vis-row { grid-template-columns: 9.2em minmax(0, 1fr); } }

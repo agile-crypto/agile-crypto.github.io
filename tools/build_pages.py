@@ -1,15 +1,24 @@
 # Builds the Citius sub-pages (get-started, releases, research, contribute) from one shell.
 # Usage: python3 -I build_pages.py <site dir>
-import sys, os, html
+import sys, os, html, re
 
 SITE = sys.argv[1]
 GH = 'https://github.com/agile-crypto'
+
+# the inline script that takes three kit :has() rules out of the page (it explains itself in index.html); taken
+# from the home page so that it lives in one place
+with open(os.path.join(SITE, 'index.html')) as _f:
+    _m = re.search(r'<script>\n/\* Three kit rules.*?</script>\n', _f.read(), re.S)
+if not _m:
+    sys.exit('build_pages: the kit-rule patch is missing from index.html')
+KIT_PATCH = _m.group(0)
 
 HEAD = '''<!doctype html>
 <html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="pill" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta property="og:type" content="website">
@@ -19,6 +28,7 @@ HEAD = '''<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff">
+<script>(function(d){{var t;try{{t=localStorage.getItem('citius-theme')}}catch(e){{}}if(t!=='light'&&t!=='dark')t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.dataset.theme=t;d.classList.add('js');if(t==='dark')document.querySelector('meta[name=theme-color]').setAttribute('content','#161616')}})(document.documentElement)</script>
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,29 +36,23 @@ HEAD = '''<!doctype html>
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
-<style>
-:root {{
-  --p-bg: #161c1a; --p-surface: #1f2725; --p-ink: #e3e2da; --p-muted: #8e948d;
-  --p-accent: #9fc7b8; --p-accent-ink: #161c1a; --p-action: #9fc7b8; --p-action-ink: #161c1a;
-  --p-inv-bg: #e3e2da; --p-inv-surface: #d3d2cb; --p-inv-ink: #161c1a; --p-inv-muted: #555a55;
-  --p-inv-accent: #161c1a; --p-inv-accent-ink: #e3e2da; --p-inv-action: #161c1a; --p-inv-action-ink: #e3e2da;
-  --font-display: "Familjen Grotesk", system-ui, sans-serif;
-  --font-text: "Familjen Grotesk", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.03em;
-  --display-tracking-xl: -0.04em;
-}}
-</style>
-<link rel="stylesheet" href="assets/site.css?v=10">
-<link rel="stylesheet" href="assets/ibm.css?v=24">
+<link rel="stylesheet" href="assets/site.css?v=14">
+<link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-</head>
+{patch}</head>
 <body class="doc-page">
 '''
 
 NAV_ITEMS = [('index.html#how', 'Concepts', None), ('releases.html', 'Releases', 'releases'),
              ('research.html', 'Research', 'research'), ('contribute.html', 'Contribute', 'contribute')]
+
+# the light and dark switch in the bar (assets/theme.js); the same markup as on the home page
+THEME_TOGGLE = '''      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark theme" title="Switch to the dark theme">
+        <svg class="i-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12.4A6.6 6.6 0 0 1 7.6 4a6.6 6.6 0 1 0 8.4 8.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+        <svg class="i-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span class="theme-toggle__label">Dark theme</span>
+      </button>
+'''
 
 def nav(cur):
     items = []
@@ -63,7 +67,7 @@ def nav(cur):
 {chr(10).join(items)}
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" href="{GH}">GitHub</a>
+{THEME_TOGGLE}      <a class="nav__link" href="{GH}">GitHub</a>
       <a class="btn btn--primary" href="get-started.html">Try the quickstart</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
@@ -93,7 +97,8 @@ FOOT = f'''<footer class="doc-foot ground-inverse" id="contact">
 </footer>
 '''
 
-SCRIPTS = '''<script type="module" src="assets/system.js"></script>
+SCRIPTS = '''<script src="assets/theme.js?v=2" defer></script>
+<script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 {extra}<script src="assets/site.js" defer></script>
 </body>
@@ -131,7 +136,7 @@ def page(fname, cur, title, desc, h1, lead, sections, extra=''):
     </div>
   </section>
 '''
-    doc = HEAD.format(title=html.escape(title), desc=html.escape(desc)) + nav(cur) + '<main id="top"><div class="doc-main">\n' + hero + ''.join(sections) + '</div></main>\n' + FOOT + SCRIPTS.format(extra=extra)
+    doc = HEAD.format(title=html.escape(title), desc=html.escape(desc), patch=KIT_PATCH) + nav(cur) + '<main id="top"><div class="doc-main">\n' + hero + ''.join(sections) + '</div></main>\n' + FOOT + SCRIPTS.format(extra=extra)
     with open(os.path.join(SITE, fname), 'w') as f:
         f.write(doc)
 
@@ -212,7 +217,7 @@ key_management: {}
 crypto: {}
 crypto_policy: {}'''
 
-paths = f'''        <ul class="path-rows ic-dark">
+paths = f'''        <ul class="path-rows">
           <li><img class="ic ic-40 ic-wide" src="assets/icons/grpc.svg" alt="" width="40" height="16"><div><a class="path-rows__name" href="#quickstart">Run the server</a><p>Run citius-server on localhost:50051, with in-memory keys and no authentication. Try it with grpcurl in five minutes.</p></div></li>
           <li><img class="ic ic-40 ic-wide" src="assets/icons/go.svg" alt="" width="40" height="15"><div><a class="path-rows__name" href="{GH}/citius-go-sdk">Call it from Go</a><p>The Go SDK gives Go clients for the services, with TLS, bearer tokens and YAML configuration.</p></div></li>
           <li><img class="ic ic-40 ic-ink" src="assets/icons/rust.svg" alt="" width="40" height="40"><div><a class="path-rows__name" href="#in-process">Link it into C</a><p>libagilecrypto runs the same API in your process. It has agc_* C headers and a Rust implementation.</p></div></li>
