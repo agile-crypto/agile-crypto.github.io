@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
-<link rel="stylesheet" href="assets/site.css?v=15">
+<link rel="stylesheet" href="assets/site.css?v=17">
 <link rel="stylesheet" href="assets/story.css?v=2">
 <link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
@@ -75,6 +75,8 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
             <div class="menu-col span-3">
               <p class="t-label">Reference</p>
               <a href="#catalog">Template catalog<span>What you request and what runs</span></a>
+              <a href="templates.html">Algorithm selection<span>How an intent becomes a template</span></a>
+              <a href="get-started.html#deploy">Deployment modes<span>Where each part runs</span></a>
               <a href="releases.html">Releases<span>Components and versions</span></a>
               <a href="get-started.html#docs">Documentation<span>Specifications and design notes</span></a>
             </div>
@@ -115,7 +117,7 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
         <h1 id="hero-h">Intent-based cryptography API</h1>
         <p class="hero__lead">Your code requests a signature or authenticated encryption, and a policy selects the algorithm. When you move a key from ECDSA to ML-DSA, no call site changes.</p>
         <div class="btn-row"><a class="btn btn--primary" href="get-started.html">Try the quickstart<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="research.html">Read the papers</a></div>
-        <p class="hero__proof">Research prototype, open source under Apache-2.0.</p>
+        <p class="hero__proof"><span class="status-tag">Work in progress</span> Beta planned for the end of January 2027. Open source under Apache-2.0.</p>
       </div>
       <div class="hero__art span-6 start-7" role="img" aria-label="Go code that creates a signature key from a scope, signs with the key name and then moves the key to a quantum-safe template. A card shows the two versions of the key.">
         <div class="ly-piece ly-piece--main" aria-hidden="true">
@@ -217,7 +219,7 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
     <div class="wrap">
       <div class="grid grid--top split-head">
         <h2 id="catalog-h" class="span-5">Algorithm templates in one catalog</h2>
-        <p class="span-6 start-7">A new algorithm is a new entry in the catalog, and your code does not change. The request names the task. The response names the template that the policy selected. <a class="link" href="https://github.com/agile-crypto/api/blob/main/proto/standard_algorithms.json">See the catalog file</a></p>
+        <p class="span-6 start-7">A new algorithm is a new entry in the catalog, and your code does not change. The request names the task. The response names the template that the policy selected. <a class="link" href="templates.html">How a template is selected</a> &middot; <a class="link" href="https://github.com/agile-crypto/api/blob/main/proto/standard_algorithms.json">See the catalog file</a></p>
       </div>
       <div class="ui app" role="img" aria-label="The template catalog next to a terminal. The terminal creates an AEAD key with grpcurl and receives the template aes-256-gcm." data-ui-pause-host>
         <div class="app__pane app__pane--list">
@@ -503,9 +505,10 @@ cargo xtask all</code></pre></div>
         <div class="span-4 stack-4">
           <a class="nav__logo" href="#top">Citius</a>
           <p class="footer__lede">An intent-based cryptography API from IBM Research Europe, Zurich.</p>
+          <p class="footer__status">Work in progress. Beta planned for the end of January 2027.</p>
         </div>
-        <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="releases.html">Releases</a></li><li><a href="https://github.com/agile-crypto/api">API specification</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#deploy">Deployment modes</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="templates.html">Templates</a></li><li><a href="releases.html">Releases</a></li><li><a href="https://github.com/agile-crypto/api">API specification</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="research.html">Research</a></li><li><a href="contribute.html">Contributing</a></li></ul></div>
         <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="contribute.html#security">Security</a></li><li><a href="contribute.html#community">Community</a></li><li><a href="https://github.com/agile-crypto">GitHub</a></li></ul></div>
       </div>

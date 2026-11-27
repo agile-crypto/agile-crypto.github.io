@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
-<link rel="stylesheet" href="assets/site.css?v=15">
+<link rel="stylesheet" href="assets/site.css?v=17">
 <link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>
@@ -66,6 +66,7 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
       <a class="crumb" href="index.html">Citius home</a>
       <h1 id="page-h">Contributing to Citius</h1>
       <p class="t-lead">You can open issues and pull requests on every repository. This page shows the setup for each repository, the procedure for a specification change and how to report a vulnerability.</p>
+      <p class="status-line"><span class="status-tag">Work in progress</span> A beta release is planned for the end of January 2027. Until then, the API and the components can change.</p>
     </div>
   </section>
   <section class="doc-sec" id="ways" aria-labelledby="ways-h">
@@ -121,7 +122,7 @@ ctest --test-dir build --output-on-failure</code></pre><button class="copy-btn" 
       <div><h2 id="security-h">Report a vulnerability</h2></div>
       <div class="doc-body">
         <p>Do not report security problems in public issues. Use the private vulnerability reporting of GitHub on the affected repository: open Security, then Report a vulnerability. Include the component, the version or commit, and the steps to reproduce the problem.</p>
-        <p>Citius is a research prototype. Do not use it in production. There is no commitment to a response time yet.</p>
+        <p>Citius is a research prototype and work in progress: a beta release is planned for the end of January 2027. Do not use it in production. There is no commitment to a response time yet.</p>
       </div>
     </div>
   </section>
@@ -141,9 +142,10 @@ ctest --test-dir build --output-on-failure</code></pre><button class="copy-btn" 
       <div class="span-4 stack-4">
         <a class="nav__logo" href="index.html">Citius</a>
         <p class="footer__lede">An intent-based cryptography API from IBM Research Europe, Zurich.</p>
+        <p class="footer__status">Work in progress. Beta planned for the end of January 2027.</p>
       </div>
-      <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
-      <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="releases.html">Releases</a></li><li><a href="https://github.com/agile-crypto/api">API specification</a></li></ul></div>
+      <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#deploy">Deployment modes</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
+      <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="templates.html">Templates</a></li><li><a href="releases.html">Releases</a></li><li><a href="https://github.com/agile-crypto/api">API specification</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="research.html">Research</a></li><li><a href="contribute.html">Contributing</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="contribute.html#security">Security</a></li><li><a href="contribute.html#community">Community</a></li><li><a href="https://github.com/agile-crypto">GitHub</a></li></ul></div>
     </div>

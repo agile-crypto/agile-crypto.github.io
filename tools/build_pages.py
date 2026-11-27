@@ -13,6 +13,10 @@ if not _m:
     sys.exit('build_pages: the kit-rule patch is missing from index.html')
 KIT_PATCH = _m.group(0)
 
+# the project's status, said the same way on every page (the home page's hero and footer say it too)
+BETA = 'end of January 2027'
+STATUS_HTML = f'<p class="status-line"><span class="status-tag">Work in progress</span> A beta release is planned for the {BETA}. Until then, the API and the components can change.</p>'
+
 HEAD = '''<!doctype html>
 <html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="pill" data-motion>
 <head>
@@ -36,7 +40,7 @@ HEAD = '''<!doctype html>
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
-<link rel="stylesheet" href="assets/site.css?v=15">
+<link rel="stylesheet" href="assets/site.css?v=17">
 <link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 {patch}</head>
@@ -83,9 +87,10 @@ FOOT = f'''<footer class="doc-foot ground-inverse" id="contact">
       <div class="span-4 stack-4">
         <a class="nav__logo" href="index.html">Citius</a>
         <p class="footer__lede">An intent-based cryptography API from IBM Research Europe, Zurich.</p>
+        <p class="footer__status">Work in progress. Beta planned for the {BETA}.</p>
       </div>
-      <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
-      <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="releases.html">Releases</a></li><li><a href="{GH}/api">API specification</a></li></ul></div>
+      <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li><li><a href="get-started.html#deploy">Deployment modes</a></li><li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
+      <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="templates.html">Templates</a></li><li><a href="releases.html">Releases</a></li><li><a href="{GH}/api">API specification</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Project</h3><ul><li><a href="research.html">Research</a></li><li><a href="contribute.html">Contributing</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Help</h3><ul><li><a href="contribute.html#security">Security</a></li><li><a href="contribute.html#community">Community</a></li><li><a href="{GH}">GitHub</a></li></ul></div>
     </div>
@@ -127,12 +132,50 @@ def sec(id_, title, body, toc=None):
   </section>
 '''
 
+# the scripts a page with an animated figure needs: the motion tier (assets/tier.js) and the player
+CLIP_SCRIPTS = '<script src="assets/tier.js?v=1" defer></script>\n<script src="assets/media.js?v=1" defer></script>\n'
+
+def clip(name, alt, caption):
+    """An animated figure (tools/build_media.py): the poster of each theme, which the player replaces with the
+    video. The poster is the finished picture, so without the video nothing is missing."""
+    return f'''<figure class="clip" data-clip="{name}">
+          <div class="clip__frame">
+            <img class="clip__poster clip__poster--light" src="assets/media/{name}-light.webp" alt="{html.escape(alt)}" width="1600" height="600" loading="lazy" decoding="async">
+            <img class="clip__poster clip__poster--dark" src="assets/media/{name}-dark.webp" alt="{html.escape(alt)}" width="1600" height="600" loading="lazy" decoding="async">
+          </div>
+          <figcaption class="clip__cap"><span>{caption}</span><button class="clip__btn" type="button" hidden>Play</button></figcaption>
+        </figure>'''
+
+def sec_fig(id_, title, intro, figure, body=''):
+    """A section whose figure takes the full width of the page under the heading and the introduction: the
+    figures are wide (8:3) and their text must stay legible."""
+    rest = f'''
+    <div class="wrap doc-grid">
+      <div></div>
+      <div class="doc-body">
+{body}
+      </div>
+    </div>''' if body else ''
+    return f'''  <section class="doc-sec" id="{id_}" aria-labelledby="{id_}-h">
+    <div class="wrap doc-grid">
+      <div><h2 id="{id_}-h">{title}</h2></div>
+      <div class="doc-body">
+{intro}
+      </div>
+    </div>
+    <div class="wrap">
+        {figure}
+    </div>{rest}
+  </section>
+'''
+
 def page(fname, cur, title, desc, h1, lead, sections, extra=''):
     hero = f'''  <section class="doc-hero" aria-labelledby="page-h">
     <div class="wrap">
       <a class="crumb" href="index.html">Citius home</a>
       <h1 id="page-h">{h1}</h1>
       <p class="t-lead">{lead}</p>
+      {STATUS_HTML}
     </div>
   </section>
 '''
@@ -226,6 +269,23 @@ paths = f'''        <ul class="path-rows">
 gs = []
 gs.append(sec('paths', 'Three ways to use Citius', '''        <p>All three follow the same specification. The concepts are the same in each.</p>
 ''' + paths))
+DEPLOY_ROWS = [
+    ('1', 'Embedded', 'All four parts run in the application\'s process.', 'Available: libagilecrypto for C, and the <code>embedded</code> package of the Go SDK'),
+    ('2', 'Sidecar', 'All four parts run next to the application, in their own process.', 'Available: run citius-server on the same host'),
+    ('3', 'Central service', 'All four parts run in a shared service.', 'Available: citius-server, with optional token authentication (zitadel-grpc-auth)'),
+    ('4a', 'Hybrid, central policy', 'Identity and policy are central. Keys and crypto stay local.', 'Design only, not built yet'),
+    ('4b', 'Hybrid, central keys and policy', 'Keys are released to an attested local runtime that does the crypto.', 'Design only, not built yet'),
+]
+deploy_trs = '\n'.join(f'            <tr><td>{n}</td><td>{m}</td><td>{w}</td><td>{s}</td></tr>' for n, m, w, s in DEPLOY_ROWS)
+gs.append(sec_fig('deploy', 'Deployment modes: where each part runs', '''        <p>Citius has four parts: identity and access, policy, key management and the crypto provider. Each part can run next to the application or as a central service. The combination is the deployment mode. The application calls the same API in every mode, so you can change the mode without changing the application.</p>''',
+    clip('deployment-modes', 'The four parts of Citius move between a local column next to the application and a central column: embedded, sidecar, central service, and two hybrid modes where policy, or policy and keys, are central.',
+         'The five deployment modes as placements of the four parts. The application and its call never move.'),
+    f'''        <div class="table-scroll"><table class="doc-table">
+          <thead><tr><th scope="col"></th><th scope="col">Mode</th><th scope="col">What runs where</th><th scope="col">Today</th></tr></thead>
+          <tbody>
+{deploy_trs}
+          </tbody>
+        </table></div>'''))
 QS_STEPS = """# 2. create a policy: it lists the templates that its keys can use
 jq -Rs '{name: "prod-signing", policyDocument: .}' policy.json \
   | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoPolicyService/CreateCryptoPolicy
@@ -306,7 +366,7 @@ gs.append(sec('docs', 'Documentation', f'''        <p>The reference documentatio
 '''))
 page('get-started.html', None, 'Get started with Citius: quickstart, installation and documentation',
      'Run the Citius reference server, create a key from a scope, sign, and move the key to ML-DSA. Or link libagilecrypto into a C program.',
-     'Get started with Citius', 'Run the reference server and sign with a key that you create from a scope. Or link the C library into your process. Then find the reference documentation.', gs)
+     'Get started with Citius', 'Run the reference server and sign with a key that you create from a scope. Or link the C library into your process. Then find the reference documentation.', gs, extra=CLIP_SCRIPTS)
 
 # ---------------------------------------------------------------- releases.html
 comp_rows = [
@@ -320,6 +380,7 @@ comp_rows = [
 ]
 trs = '\n'.join(f'            <tr><td><a class="link" href="{h}">{n}</a></td><td>{w}</td><td><code>{v}</code></td><td>{t}</td><td>{s}</td></tr>' for n, h, w, v, t, s in comp_rows)
 rel = []
+rel.append(sec('status', 'Status', f'''        <p>Citius is work in progress. A beta release is planned for the {BETA}. Until the beta, the specification and the components can change between versions, and no version is meant for production use.</p>'''))
 rel.append(sec('components', 'Components and versions', f'''        <div class="table-scroll"><table class="doc-table">
           <thead><tr><th scope="col">Repository</th><th scope="col">What it is</th><th scope="col">Current</th><th scope="col">Tags</th><th scope="col">Specification version</th></tr></thead>
           <tbody>
@@ -404,11 +465,72 @@ ctest --test-dir build --output-on-failure""")}
 {code("""cd proto && ./build_proto.sh   # Go, gRPC gateway and OpenAPI output""")}'''))
 con.append(sec('spec-changes', 'Changes to the specification', '''        <p>Four implementations follow the protobuf specification, so each change to it starts as a proposal. Write the proposal as an RFC in the style of <a class="link" href="https://github.com/agile-crypto/citius-c-api/blob/main/docs/PROTO_RFCS.md">PROTO_RFCS.md</a>. Then open an issue on the api repository. Proposed C functions stay in <code>agc_ext.h</code>, behind <code>AGC_ENABLE_PROPOSED_EXTENSIONS</code>, until the specification includes them.</p>
         <p>An automatic check compares the C headers with a pinned copy of the specification. Each RPC must map to exactly one C function. <code>DIVERGENCES.yaml</code> records each intentional difference and its reason.</p>'''))
-con.append(sec('security', 'Report a vulnerability', '''        <p>Do not report security problems in public issues. Use the private vulnerability reporting of GitHub on the affected repository: open Security, then Report a vulnerability. Include the component, the version or commit, and the steps to reproduce the problem.</p>
-        <p>Citius is a research prototype. Do not use it in production. There is no commitment to a response time yet.</p>'''))
+con.append(sec('security', 'Report a vulnerability', f'''        <p>Do not report security problems in public issues. Use the private vulnerability reporting of GitHub on the affected repository: open Security, then Report a vulnerability. Include the component, the version or commit, and the steps to reproduce the problem.</p>
+        <p>Citius is a research prototype and work in progress: a beta release is planned for the {BETA}. Do not use it in production. There is no commitment to a response time yet.</p>'''))
 con.append(sec('community', 'Community and support', '''        <p>Send questions, ideas and bug reports as issues on the related repository at <a class="link" href="https://github.com/agile-crypto">github.com/agile-crypto</a>. All code is under the Apache License 2.0.</p>
         <p>The repositories do not have a contributing guide, a code of conduct or contributor terms yet. This page will link to them when they are available.</p>'''))
 page('contribute.html', 'contribute', 'Contributing to Citius: setup, specification changes and security',
      'How to contribute to Citius: ways to help, the setup for each repository, the procedure for specification changes and how to report a vulnerability.',
      'Contributing to Citius', 'You can open issues and pull requests on every repository. This page shows the setup for each repository, the procedure for a specification change and how to report a vulnerability.', con)
-print('built 4 pages')
+
+# ---------------------------------------------------------------- templates.html
+# facts from api/proto/standard_algorithms.json v0.2.1 (72 templates: 64 ACTIVE, 8 ACCEPTABLE), the ml-dsa-65
+# entry, types/templates.proto (TemplateStatus) and services/discovery_service.proto
+ENTRY_ROWS = [
+    ('Identity', '<code>ml-dsa-65</code>, ML-DSA-65', 'The name a policy lists and a key records'),
+    ('Algorithm', 'ML-DSA, parameter set 65, OID 2.16.840.1.101.3.4.3.18, FIPS 204', 'What a provider must implement'),
+    ('Purposes', 'Standard signature and signature with a context, each with sign and verify', 'What the scope of a request is matched against'),
+    ('Security', '192-bit, NIST level 3, quantum-safe, NIST approved, FIPS approved', 'What security filters are matched against, for each purpose'),
+    ('Guarantees', 'EUF-CMA and SUF-CMA, integrity, authenticity, non-repudiation', 'What a caller can rely on'),
+    ('Status', 'Active', 'Whether new keys should use it'),
+    ('Inventory', 'CycloneDX: family ML-DSA, sign and verify, quantum security level 3', 'What a cryptographic bill of materials (CBOM) records'),
+]
+entry_trs = '\n'.join(f'            <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in ENTRY_ROWS)
+STATUS_ROWS = [
+    ('Active', '64', 'Recommended for new keys.'),
+    ('Acceptable', '8', 'Still supported, with advice to move. For example, RSA PKCS#1 v1.5: <q>Prefer RSA-PSS for new applications</q>. AES-CBC and AES-CTR are in this group too.'),
+    ('Deprecated, forbidden, experimental', '0', 'Defined in the specification. A deprecated template must carry a deprecation notice.'),
+]
+status_trs = '\n'.join(f'            <tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in STATUS_ROWS)
+DISCOVER = """# every template that can sign messages and is quantum-safe
+grpcurl -plaintext -d '{"scopeSpec": {"signature": {"scope": "SIGNATURE_SCOPE_STANDARD",
+  "security": {"quantumSafe": true}}}}' \\
+  localhost:50051 caas.crypto.v1.AlgorithmDiscoveryService/ListTemplates
+
+# one entry, with all that the catalog knows about it
+grpcurl -plaintext -d '{"templateId": "ml-dsa-65"}' \\
+  localhost:50051 caas.crypto.v1.AlgorithmDiscoveryService/GetTemplate"""
+tp = []
+tp.append(sec_fig('entry', 'A template is what Citius knows about one algorithm', f'''        <p>The catalog has 72 templates. Each template describes one algorithm with fixed parameters: what it is, which purposes it serves, how strong it is, which standards approve it and how an inventory records it. Applications never name a template. They state a purpose, and Citius looks the answer up in the catalog.</p>''',
+    clip('template-entry', 'The catalog entry ml-dsa-65. The request parts Sign messages and Quantum-safe match its purposes and security rows; the crypto inventory reads its CycloneDX row.',
+         'The entry for ml-dsa-65. The request matches two rows; the crypto inventory reads a third.'),
+    f'''        <div class="table-scroll"><table class="doc-table">
+          <thead><tr><th scope="col">Row</th><th scope="col">ml-dsa-65</th><th scope="col">Used for</th></tr></thead>
+          <tbody>
+{entry_trs}
+          </tbody>
+        </table></div>
+        <p>The same entry feeds the key's metadata, the policy checks and the inventory, so they cannot disagree. The whole catalog is one file in the specification: <a class="link" href="{GH}/api/blob/main/proto/standard_algorithms.json">standard_algorithms.json</a>.</p>'''))
+tp.append(sec_fig('selection', 'From intent to template', '''        <p>When you create a key, each part of the request is a check that a template must pass. The request below asks to sign messages, quantum-safe, under the policy <code>demo-signing-policy</code>.</p>''',
+    clip('intent-to-template', 'Four boxes from left to right: the catalog with 72 templates, 19 that can sign messages, 9 that are also quantum-safe, and 1 that is also in the policy: ML-DSA-65.',
+         'Each part of the request narrows the catalog: 72 templates, 19, 9, then 1.'),
+    '''        <ol class="steps">
+          <li><b>The purpose.</b> The scope (here a standard signature) must match one of the template's purposes. 19 templates can sign messages.</li>
+          <li><b>The filters.</b> Security filters (here quantum-safe) are checked against that purpose. 9 templates remain: ML-DSA, SLH-DSA and hybrids with ML-DSA-65.</li>
+          <li><b>The policy.</b> The policy lists the templates that its keys may use, in order. The first one that passes every check is chosen: here ML-DSA-65. A policy without a list allows the whole catalog.</li>
+          <li><b>The provider.</b> A template is chosen only if a provider can run it and meets the provider requirements of the policy and the request, such as a FIPS 140 module. Citius then places the key on such a provider.</li>
+        </ol>
+        <p>The response names the template and the key version. To move the key later, you change the policy or call TransformKey with new filters. The same checks choose the new template, and the application's calls do not change.</p>'''))
+tp.append(sec('status', 'Status and advice', f'''        <p>Each template has a status, so the catalog can steer keys away from an algorithm before it is withdrawn.</p>
+        <div class="table-scroll"><table class="doc-table">
+          <thead><tr><th scope="col">Status</th><th scope="col">Templates</th><th scope="col">Meaning</th></tr></thead>
+          <tbody>
+{status_trs}
+          </tbody>
+        </table></div>'''))
+tp.append(sec('discover', 'Ask the catalog', f'''        <p>AlgorithmDiscoveryService answers questions in the same terms as a key request: ListTemplates takes a purpose with filters, a list of statuses and required standards; GetTemplate returns one entry; ListScopes lists the purposes. With the <a class="link" href="get-started.html#quickstart">quickstart server</a> running:</p>
+{code(DISCOVER)}'''))
+page('templates.html', None, 'Citius templates: the algorithm catalog and how an intent selects a template',
+     'What a Citius template records about an algorithm, how a key request narrows the catalog to one template, template status, and how to query the catalog.',
+     'Templates and algorithm selection', 'A template is the catalog entry for one algorithm. A key request states a purpose and filters, the policy lists what is allowed, and Citius selects the template.', tp, extra=CLIP_SCRIPTS)
+print('built 5 pages')

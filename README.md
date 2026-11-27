@@ -8,7 +8,8 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
 | File | What it holds |
 |---|---|
 | `index.html` | The landing page: the statement, what Citius lets you do (the scroll story), the catalog, components, research, contributing |
-| `get-started.html` | Quickstart (grpcurl against citius-server), C in-process, install, documentation links |
+| `get-started.html` | Quickstart (grpcurl against citius-server), deployment modes, C in-process, install, documentation links |
+| `templates.html` | What a template records, how a key request selects one, template status, the discovery RPCs |
 | `releases.html` | Components, their versions and the spec each follows |
 | `research.html` | The two arXiv papers and BibTeX |
 | `contribute.html` | Ways to contribute, setup per repository, spec changes, vulnerability reporting, community |
@@ -40,6 +41,10 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
   providers, access control, authorization) as the visitor scrolls. The point clouds are built, and the lite
   stills painted, in a Web Worker; WebGL moves the points on the GPU with one draw call a frame, and nothing is
   drawn while the page is still. `?story=2d` shows the stills. Without JavaScript the chapters read as text.
+- `assets/media/`, `assets/media.js`: the animated figures (template entry, intent to template, deployment modes) as
+  MP4 per theme, with a WebP poster of the last frame. The player plays a figure once when it is in view, only on the
+  `full` motion tier, without reduced motion and on screens 720 px or wider; otherwise the Play button plays it (full
+  screen on a phone).
 - `assets/icons/*.svg`: real tool marks (Go, Rust, gRPC, protobuf, C, OpenSSL), with `icons-credits.json`.
 - `assets/img/paper-intent-api-p1.webp`: the first page of arXiv:2606.13445, 1224 x 1584 (2x). It is a picture of
   `paper-intent-api-p1.svg` (PyMuPDF, text as paths), which is kept as the source: as an `<img>` the SVG took the
@@ -49,7 +54,15 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
 ## Regenerating
 
 The four sub-pages are generated from `tools/build_pages.py`; edit it and run `python3 tools/build_pages.py .`.
-The landing page (`index.html`) is written by hand.
+The landing page (`index.html`) is written by hand. The beta date is in `BETA` in `tools/build_pages.py` and, by
+hand, in the hero and the footer of `index.html`.
+
+The animated figures come from the slide animation scenes (`slides/animations` in the Citius workspace), drawn in the
+site's palettes (`tools/media-palettes.json`):
+
+```sh
+python3 tools/build_media.py ../slides/animations    # about 6 minutes; needs pycairo, PyGObject, Pillow, ffmpeg
+```
 
 The paper picture, after a change to the SVG (Chrome and Pillow):
 

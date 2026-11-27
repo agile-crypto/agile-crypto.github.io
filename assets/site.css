@@ -301,3 +301,33 @@ pre.block .c { color: var(--c-ink-3); }
 /* ---------------------------------------------------------------- browser surfaces, details */
 a { text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 @media (max-width: 639px) { .footer__lede { display: none; } .doc-foot .footer__lede { display: block; } }
+
+/* ---------------------------------------------------------------- the project's status (work in progress, beta date) */
+.status-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; margin-right: 6px; vertical-align: 1px;
+              font: 600 12px/1 var(--font-text); letter-spacing: .02em; color: var(--c-ink); background: var(--c-note);
+              border: 1px solid var(--c-note-line); }
+.status-line { margin: var(--s-5) 0 0; max-width: 68ch; font-size: var(--t-small); color: var(--c-ink-2); }
+.footer__status { margin: var(--s-3) 0 0; font-size: 14px; color: var(--c-band-ink-2); }
+
+/* ---------------------------------------------------------------- animated figures (assets/media.js, tools/build_media.py)
+   The poster of the page's theme shows the finished picture; the player lays the video over it. */
+.clip { margin: var(--s-6) 0; }
+.clip__frame { position: relative; aspect-ratio: 8 / 3; background: var(--c-bg); border: 1px solid var(--c-line); overflow: hidden; }
+.clip__frame > img, .clip__frame > video { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
+.clip__frame > video { background: var(--c-bg); }
+.clip__frame > .clip__poster--dark { display: none; }
+html[data-theme="dark"] .clip__frame > .clip__poster--light { display: none; }
+html[data-theme="dark"] .clip__frame > .clip__poster--dark { display: block; }
+.clip__cap { display: flex; gap: var(--s-4); align-items: flex-start; justify-content: space-between; margin-top: var(--s-3);
+             font-size: var(--t-small); color: var(--c-ink-2); }
+.clip__btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font: 500 14px/1 var(--font-text);
+             color: var(--c-ink); background: var(--c-layer); border: 1px solid var(--c-line); cursor: pointer; }
+.clip__btn:hover { background: var(--c-layer-2); }
+.clip__btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+.clip__btn::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent currentColor; }
+.clip__btn[data-state="playing"]::before { width: 8px; height: 10px; border: 0; border-left: 3px solid currentColor; border-right: 3px solid currentColor; box-sizing: border-box; }
+.clip__btn[data-state="ended"]::before { width: 10px; height: 10px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; }
+
+/* numbered steps in a doc section */
+ol.steps { margin: 0 0 var(--s-5); padding-left: 1.4em; max-width: 68ch; }
+ol.steps li { margin-bottom: var(--s-3); }
