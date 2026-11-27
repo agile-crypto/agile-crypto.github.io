@@ -14,11 +14,11 @@ if not _m:
 KIT_PATCH = _m.group(0)
 
 # the project's status, said the same way on every page (the home page's hero and footer say it too)
-BETA = 'end of January 2027'
+BETA = 'early 2027'
 # the deployment modes section of get-started.html (and its links and figure); hidden for now
 SHOW_DEPLOY = False
 DEPLOY_LINK = '<li><a href="get-started.html#deploy">Deployment modes</a></li>' if SHOW_DEPLOY else ''
-STATUS_HTML = f'<p class="status-line"><span class="status-tag">Work in progress</span> A beta release is planned for the {BETA}. Until then, the API and the components can change.</p>'
+STATUS_HTML = f'<p class="status-line"><span class="status-tag">Work in progress</span> A beta release is planned for {BETA}. Until then, the API and the components can change.</p>'
 
 HEAD = '''<!doctype html>
 <html lang="en" data-type="software" data-radius="sharp" data-ground="sage" data-buttons="pill" data-motion>
@@ -90,7 +90,7 @@ FOOT = f'''<footer class="doc-foot ground-inverse" id="contact">
       <div class="span-4 stack-4">
         <a class="nav__logo" href="index.html">Citius</a>
         <p class="footer__lede">An intent-based cryptography API from IBM Research Europe, Zurich.</p>
-        <p class="footer__status">Work in progress. Beta planned for the {BETA}.</p>
+        <p class="footer__status">Work in progress. Beta release planned for {BETA}.</p>
       </div>
       <div class="span-2 footer__col"><h3>Use</h3><ul><li><a href="get-started.html">Quickstart</a></li>{DEPLOY_LINK}<li><a href="get-started.html#install">Install</a></li><li><a href="get-started.html#docs">Documentation</a></li></ul></div>
       <div class="span-2 footer__col"><h3>Reference</h3><ul><li><a href="templates.html">Templates</a></li><li><a href="releases.html">Releases</a></li><li><a href="{GH}/api">API specification</a></li></ul></div>
@@ -384,7 +384,7 @@ comp_rows = [
 ]
 trs = '\n'.join(f'            <tr><td><a class="link" href="{h}">{n}</a></td><td>{w}</td><td><code>{v}</code></td><td>{t}</td><td>{s}</td></tr>' for n, h, w, v, t, s in comp_rows)
 rel = []
-rel.append(sec('status', 'Status', f'''        <p>Citius is work in progress. A beta release is planned for the {BETA}. Until the beta, the specification and the components can change between versions, and no version is meant for production use.</p>'''))
+rel.append(sec('status', 'Status', f'''        <p>Citius is work in progress. A beta release is planned for {BETA}. Until the beta, the specification and the components can change between versions, and no version is meant for production use.</p>'''))
 rel.append(sec('components', 'Components and versions', f'''        <div class="table-scroll"><table class="doc-table">
           <thead><tr><th scope="col">Repository</th><th scope="col">What it is</th><th scope="col">Current</th><th scope="col">Tags</th><th scope="col">Specification version</th></tr></thead>
           <tbody>
@@ -470,7 +470,7 @@ ctest --test-dir build --output-on-failure""")}
 con.append(sec('spec-changes', 'Changes to the specification', '''        <p>Four implementations follow the protobuf specification, so each change to it starts as a proposal. Write the proposal as an RFC in the style of <a class="link" href="https://github.com/agile-crypto/citius-c-api/blob/main/docs/PROTO_RFCS.md">PROTO_RFCS.md</a>. Then open an issue on the api repository. Proposed C functions stay in <code>agc_ext.h</code>, behind <code>AGC_ENABLE_PROPOSED_EXTENSIONS</code>, until the specification includes them.</p>
         <p>An automatic check compares the C headers with a pinned copy of the specification. Each RPC must map to exactly one C function. <code>DIVERGENCES.yaml</code> records each intentional difference and its reason.</p>'''))
 con.append(sec('security', 'Report a vulnerability', f'''        <p>Do not report security problems in public issues. Use the private vulnerability reporting of GitHub on the affected repository: open Security, then Report a vulnerability. Include the component, the version or commit, and the steps to reproduce the problem.</p>
-        <p>Citius is a research prototype and work in progress: a beta release is planned for the {BETA}. Do not use it in production. There is no commitment to a response time yet.</p>'''))
+        <p>Citius is a research prototype and work in progress: a beta release is planned for {BETA}. Do not use it in production. There is no commitment to a response time yet.</p>'''))
 con.append(sec('community', 'Community and support', '''        <p>Send questions, ideas and bug reports as issues on the related repository at <a class="link" href="https://github.com/agile-crypto">github.com/agile-crypto</a>. All code is under the Apache License 2.0.</p>
         <p>The repositories do not have a contributing guide, a code of conduct or contributor terms yet. This page will link to them when they are available.</p>'''))
 page('contribute.html', 'contribute', 'Contributing to Citius: setup, specification changes and security',
