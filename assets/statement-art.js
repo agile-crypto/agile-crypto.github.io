@@ -1,6 +1,7 @@
 /* Mounts Standing Lines (assets/standing-lines.js) behind the statement in #principle.
    'full' motion tier (assets/tier.js): two canvases, the wall of code (drawn once per size, theme or font change)
-   and the keys over it. The story plays once, the first time most of the band is on screen: the policy gets a
+   and the keys over it. The story plays once, when the visitor has scrolled to the band (its headline whole
+   in the upper two thirds of the screen): the policy gets a
    new version, then the keys move to the new template one at a time (about 8 s). It draws at most about 30
    times a second while it plays, pauses while the band is off screen or the tab is hidden, and holds its last
    frame when it ends; after that the page draws nothing for it.
@@ -19,7 +20,11 @@
   const quietEls = Array.from(sec.querySelectorAll('.mo-la__type, .mo-la__sub, .statement__foot'));
   const statusEl = sec.querySelector('[data-policy-status]');
   const statusText = statusEl && statusEl.querySelector('span');
-  const START_AT = 0.35;   // share of the band on screen when the story starts
+  const headline = sec.querySelector('h2');
+  // the story starts when the headline is whole on screen and above this line (share of the viewport from the
+  // top), so the visitor has arrived at the band and is reading it, not still reading the section before it
+  const START_LINE = 0.65;
+  const SEEN = 0.2;        // share of the band on screen below which the story pauses
   const GAP = 30;          // ms between draws, at most: about 30 a second
   function colours() {
     const cs = getComputedStyle(document.documentElement), v = (k, d) => cs.getPropertyValue(k).trim() || d;
@@ -105,14 +110,22 @@
     size(); sync();
   }
   new ResizeObserver(size).observe(box);
+  // on screen: enough of the band to see the keys; a strip at the edge of the screen does not count
   const io = new IntersectionObserver((es) => {
     const e = es[es.length - 1];
-    onScreen = e.isIntersecting && e.intersectionRatio > 0;   // an edge that only touches the screen is not on it
-    if (e.intersectionRatio >= START_AT) started = true;
+    onScreen = e.isIntersecting && e.intersectionRatio >= SEEN;
     if (done) io.disconnect();
     sync();
-  }, { threshold: [0, 0.01, START_AT] });
+  }, { threshold: [0, SEEN, 0.5] });
   io.observe(sec);
+  const go = new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    // a headline taller than the start zone (a short landscape screen) starts at half in it
+    const tall = e.boundingClientRect.height > window.innerHeight * START_LINE;
+    if (!e.isIntersecting || e.intersectionRatio < (tall ? 0.5 : 0.99)) return;
+    started = true; go.disconnect(); sync();
+  }, { rootMargin: `0px 0px -${Math.round((1 - START_LINE) * 100)}% 0px`, threshold: [0.5, 0.99] });
+  if (headline) go.observe(headline); else started = true;
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', remount);
   window.addEventListener('citius:theme', () => { art.set(colours()); size(); });
