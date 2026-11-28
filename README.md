@@ -34,8 +34,9 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
   viewer to explore seeds and parameters; `art/graceful-exchange.md` describes the idea. Rebuild the viewer after
   changing `exchange.js` with `python3 tools/build_viewer.py assets/exchange.js art/graceful-exchange.html`.
 - `assets/standing-lines.js`, `assets/statement-art.js`: the background of the statement band, Standing Lines
-  (`art/standing-lines.md`): a still wall of code under a policy front that re-colours the template squares. The
-  wall is drawn once; the front is drawn only while it moves.
+  (`art/standing-lines.md`): a still wall of code whose squares are the keys the calls use. The story plays once,
+  about 8 s, when the band comes into view: the policy gets a new version, then the keys move to its new first
+  template one at a time. Then it holds its last frame and draws nothing more. The wall is drawn once per size.
 - `assets/hero-tabs.js`: the hero window. Five tabs (create, filter, provider, transform, migrate), each one Go SDK
   call and what the server gave back (checked against a running citius-server), above the application's Sign call,
   the same in every tab. It goes through the tabs once by itself (a CSS animation on the chosen tab, so no script

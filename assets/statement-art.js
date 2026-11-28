@@ -1,10 +1,11 @@
 /* Mounts Standing Lines (assets/standing-lines.js) behind the statement in #principle.
    'full' motion tier (assets/tier.js): two canvases, the wall of code (drawn once per size, theme or font change)
-   and the live layer over it (the squares, the policy front and its light). The front runs on a loop while the band
-   is on screen, a little faster while the visitor scrolls: two sweeps (classical to hybrid, hybrid to post-quantum),
-   a rest, then the squares fade back for the next round. The live layer is drawn only while the front moves.
-   'lite' tier and reduced motion: one still frame in the middle of the second sweep, painted once on a canvas that
-   is never put on the page and shown as an image. Without hardware graphics the browser re-sends every canvas on
+   and the keys over it. The story plays once, the first time most of the band is on screen: the policy gets a
+   new version, then the keys move to the new template one at a time (about 8 s). It draws at most about 30
+   times a second while it plays, pauses while the band is off screen or the tab is hidden, and holds its last
+   frame when it ends; after that the page draws nothing for it.
+   'lite' tier and reduced motion: one still frame part-way through the move, painted once on a canvas that is
+   never put on the page and shown as an image. Without hardware graphics the browser re-sends every canvas on
    the page to the compositor whenever anything on the page changes, and an image is drawn once and kept.
    The band is below the fold, so nothing is painted until the tier is known; the art then fades in. */
 (function () {
@@ -16,29 +17,20 @@
   const [linesCv, liveCv] = cvs;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const quietEls = Array.from(sec.querySelectorAll('.mo-la__type, .mo-la__sub, .statement__foot'));
-  const STILL_AT = 1.6;
-  // one round, in seconds: sweep, rest, sweep, rest, fade back, rest
-  const SWEEP = 6, REST = 1.4, DONE = 3.2, BACK = 1.2, WAIT = 0.8;
-  const ROUND = SWEEP + REST + SWEEP + DONE + BACK + WAIT;
-  function frontAt(T) {
-    let t = ((T % ROUND) + ROUND) % ROUND;
-    if (t < SWEEP) return t / SWEEP;
-    t -= SWEEP; if (t < REST) return 1;
-    t -= REST; if (t < SWEEP) return 1 + t / SWEEP;
-    t -= SWEEP; if (t < DONE) return 2;
-    t -= DONE; if (t < BACK) return 2 + t / BACK;
-    return 0;
-  }
+  const statusEl = sec.querySelector('[data-policy-status]');
+  const statusText = statusEl && statusEl.querySelector('span');
+  const START_AT = 0.35;   // share of the band on screen when the story starts
+  const GAP = 30;          // ms between draws, at most: about 30 a second
   function colours() {
     const cs = getComputedStyle(document.documentElement), v = (k, d) => cs.getPropertyValue(k).trim() || d;
-    return { ink: v('--band-art-line', '#f4f4f4'), colors: [v('--band-art-1', '#6f6f6f'), v('--band-art-3', '#08bdba'), v('--band-art-2', '#4589ff')] };
+    return { ink: v('--band-art-line', '#f4f4f4'), colors: [v('--band-art-1', '#6f6f6f'), v('--band-art-2', '#4589ff')] };
   }
   const art = new window.StandingLines(Object.assign({ seed: 26 }, colours()));
-  let w = 0, h = 0, dpr = 1, T = SWEEP * 0.35, last = 0, raf = 0, onScreen = false, lastY = scrollY, lastDraw = 0, drawnFront = NaN;
-  let tier = null, linesCtx = null, liveCtx = null, img = null, url = '', job = 0;
+  let w = 0, h = 0, dpr = 1, T = 0, last = 0, raf = 0, lastDraw = 0, onScreen = false, started = false, done = false;
+  let tier = null, liveCtx = null, img = null, url = '', job = 0;
 
   const animated = () => tier === 'full' && !still.matches;
-  const running = () => onScreen && !document.hidden && animated();
+  const running = () => started && !done && onScreen && !document.hidden && animated();
   function quiet() {
     const s = sec.getBoundingClientRect();
     return quietEls.map((el) => { const r = el.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.width, r.height]; });
@@ -49,7 +41,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return ctx;
   }
-  // the still: lines and squares on the canvas that is off the page, then into the image when it has decoded
+  // the still: lines and keys on the canvas that is off the page, then into the image when it has decoded
   function paintStill() {
     if (!img) {
       img = new Image(); img.alt = ''; img.decoding = 'async';
@@ -57,7 +49,8 @@
     }
     const ctx = fit(linesCv);
     art.paintLines(ctx);
-    art.drawLive(ctx, STILL_AT, true);
+    art.drawKeys(ctx, art.stillTime(), { keep: true, still: true });
+    showStatus(art.stillTime());
     const mine = ++job;
     linesCv.toBlob((b) => {
       if (!b || mine !== job) return;
@@ -70,39 +63,40 @@
       });
     }, 'image/png');
   }
+  // the policy's state beside the legend: changed only when it changes (13 times in all)
+  function showStatus(t) {
+    if (!statusText || !art.tags) return;
+    const st = art.status(t);
+    const text = st.version === 1 ? 'prod-signing v1' : `prod-signing v2 · ${st.moved} of ${st.keys} keys moved`;
+    if (statusText.textContent !== text) statusText.textContent = text;
+    statusEl.classList.toggle('is-v2', st.version === 2);
+  }
+  function draw() { if (!liveCtx) return; const t = done ? art.duration() : T; art.drawKeys(liveCtx, t); showStatus(t); }
   function size() {
     if (!tier) return;
     const r = box.getBoundingClientRect();
     if (!r.width || !r.height) return;
+    if (statusEl) statusEl.hidden = false;
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = Math.round(r.width); h = Math.round(r.height);
     art.layout(w, h, quiet());
     if (!animated()) { paintStill(); return; }
-    linesCtx = fit(linesCv); liveCtx = fit(liveCv);
+    const linesCtx = fit(linesCv); liveCtx = fit(liveCv);
     art.paintLines(linesCtx);
-    drawnFront = NaN;
-    live(true);
+    draw();
     linesCv.classList.add('is-on'); liveCv.classList.add('is-on');
-  }
-  function live(force) {
-    if (!w || !liveCtx) return;
-    const f = frontAt(T);
-    if (!force && Math.abs(f - drawnFront) < 1e-4) return;   // nothing moved: nothing to draw
-    drawnFront = f;
-    art.drawLive(liveCtx, f);
   }
   function frame(now) {
     raf = 0;
     if (!running()) return;
-    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    T += last ? Math.min(0.1, (now - last) / 1000) : 0;
     last = now;
-    const dy = Math.abs(scrollY - lastY); lastY = scrollY;
-    T += dt + Math.min(0.5, (dy / Math.max(1, innerHeight)) * 3.2);   // scrolling a screen moves the front about 3 s on
-    if (now - lastDraw > 14) { lastDraw = now; live(false); }        // at most about 60 draws a second, on any screen
+    if (T >= art.duration()) { done = true; draw(); return; }   // the last frame, held
+    if (now - lastDraw >= GAP) { lastDraw = now; draw(); }
     raf = requestAnimationFrame(frame);
   }
   function sync() {
-    if (running() && !raf) { last = 0; lastY = scrollY; raf = requestAnimationFrame(frame); }
+    if (running() && !raf) { last = 0; raf = requestAnimationFrame(frame); }
     if (!running() && raf) { cancelAnimationFrame(raf); raf = 0; }
   }
   // a change of motion setting while the page is open: the still and the live layers trade places
@@ -111,7 +105,14 @@
     size(); sync();
   }
   new ResizeObserver(size).observe(box);
-  new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; sync(); }).observe(sec);
+  const io = new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    onScreen = e.isIntersecting && e.intersectionRatio > 0;   // an edge that only touches the screen is not on it
+    if (e.intersectionRatio >= START_AT) started = true;
+    if (done) io.disconnect();
+    sync();
+  }, { threshold: [0, 0.01, START_AT] });
+  io.observe(sec);
   document.addEventListener('visibilitychange', sync);
   still.addEventListener('change', remount);
   window.addEventListener('citius:theme', () => { art.set(colours()); size(); });

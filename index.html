@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
-<link rel="stylesheet" href="assets/site.css?v=19">
+<link rel="stylesheet" href="assets/site.css?v=21">
 <link rel="stylesheet" href="assets/story.css?v=3">
 <link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
@@ -187,8 +187,8 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
     <div class="statement-art" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
     <div class="wrap">
       <h2 id="principle-h" class="mo-la__type">Change the policy, not the code</h2>
-      <p class="mo-la__sub">With Citius, your code requests a signature or encryption and does not name an algorithm. When you must replace an algorithm, your security team changes the policy. Your code does not change.</p>
-      <p class="statement__foot"><span>Each line is a line of code, and each square is a call. The policy selects the template for each call:</span><span class="statement__key"><i></i>ecdsa-p256-sha256-der</span><span class="statement__key"><i class="k-hybrid"></i>hybrid-ecdsa-p256-mldsa65-concat</span><span class="statement__key"><i class="k-pq"></i>ml-dsa-65</span></p>
+      <p class="mo-la__sub">Your code asks for a signature or encryption by a key's name, never by algorithm. To replace an algorithm, your security team makes the new template the policy's first choice, then moves each key to it. Your code does not change, and it keeps working while the keys move.</p>
+      <p class="statement__foot"><span>Each line is a line of code, and each square is the key it uses. The policy chooses each key's template. Moving a key changes its square, never the line.</span><span class="statement__key"><i></i>ecdsa-p256-sha256-der</span><span class="statement__key"><i class="k-pq"></i>ml-dsa-65</span><span class="statement__key statement__status" data-policy-status aria-hidden="true" hidden><i></i><span>prod-signing v1</span></span></p>
     </div>
   </section>
 
@@ -537,8 +537,8 @@ cargo xtask all</code></pre></div>
 <script src="assets/exchange.js" defer></script>
 <script src="assets/hero-art.js?v=4" defer></script>
 <script src="assets/hero-tabs.js?v=2" defer></script>
-<script src="assets/standing-lines.js?v=3" defer></script>
-<script src="assets/statement-art.js?v=3" defer></script>
+<script src="assets/standing-lines.js?v=5" defer></script>
+<script src="assets/statement-art.js?v=6" defer></script>
 <script type="module">
   // the scroll story starts while the browser is idle after the page has loaded (its pictures are built off the main
   // thread), or at once when the visitor gets near it first; if it cannot run, the chapters stand as plain text

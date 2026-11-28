@@ -1,5 +1,5 @@
 /* Which motion this browser can afford, decided once per session, after the page has loaded.
-   'full': a GPU draws the canvases, so the hero's weave drifts, the statement's policy front sweeps and the scroll
+   'full': a GPU draws the canvases, so the hero's weave drifts, the statement's keys move (once) and the scroll
            story morphs its point sculpture (WebGL).
    'lite': no hardware graphics (a virtual machine, a remote desktop, a blocked driver: WebGL refuses with
            failIfMajorPerformanceCaveat) or the visitor asked to save data. Every picture is drawn once and holds

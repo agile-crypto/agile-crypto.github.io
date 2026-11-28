@@ -112,7 +112,7 @@ html[data-theme="dark"] .hero__art .ui-code, html[data-theme="dark"] .intent-win
              min-height: min(100svh, 940px); }
 #principle > .wrap { position: relative; z-index: 1; width: min(100% - 2 * var(--gut), var(--container)); }
 #principle > .statement-art { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; pointer-events: none; contain: strict; }
-/* two layers: the still field of lines, and the moving front with its squares (redrawn only while the front moves);
+/* two layers: the still field of lines, and the keys over it (drawn only while the story plays, once);
    on the lite tier one image of both. They fade in once painted (assets/statement-art.js) */
 #principle > .statement-art > :is(canvas, img) { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; opacity: 0; transition: opacity .6s ease; }
 #principle > .statement-art > .is-on { opacity: 1; }
@@ -124,8 +124,13 @@ html[data-theme="dark"] .hero__art .ui-code, html[data-theme="dark"] .intent-win
 #principle .statement__foot > span:first-child { flex-basis: 100%; font-family: var(--font-text); font-size: 14px; }
 #principle .statement__key { display: inline-flex; align-items: center; gap: var(--s-2); }
 #principle .statement__key i { width: 8px; height: 8px; display: inline-block; flex: none; background: var(--band-art-1); }
-#principle .statement__key i.k-hybrid { background: var(--band-art-3); }
 #principle .statement__key i.k-pq { background: var(--band-art-2); }
+/* the policy's state while its keys move (assets/statement-art.js): its square takes the new template's colour
+   with version 2; the text keeps the room of its longest form, so the row never shifts while it counts */
+#principle .statement__status[hidden] { display: none; }
+#principle .statement__status i { transition: background-color .3s ease; }
+#principle .statement__status.is-v2 i { background: var(--band-art-2); }
+#principle .statement__status > span { min-width: 37ch; }
 @media (max-width: 639px) {
   #principle { min-height: 0; }
   #principle .mo-la__type { font-size: min(clamp(44px, 13vw, 84px), 11vh); }

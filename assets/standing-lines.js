@@ -1,15 +1,18 @@
 /* Standing Lines: the statement's background (see art/standing-lines.md). A seeded wall of code, drawn as
    the minimap of several source files side by side, that never moves. At the end of some lines a square
-   stands for the template that the policy selects for that call. A policy front sweeps across the wall and
-   every square it passes takes the next template: classical, then hybrid, then post-quantum. Not one line
-   of code moves. Plain Canvas 2D, no dependencies; the same seed and size always give the same wall.
+   stands for the key that the call uses, in the colour of the key's template. Several lines use the same
+   key. The story is told once: the policy gets a new version that puts a new template first, then the keys
+   move to it one at a time, and every square of a key changes together. Not one line of code moves.
+   Plain Canvas 2D, no dependencies; the same seed and size always give the same wall and the same keys.
 
    Two layers, so a frame never repaints what did not change:
      art.layout(widthCss, heightCss, quiet);    // quiet: [x, y, w, h] rects where the lines lie low (the text)
      art.paintLines(ctx);                       // the wall: once per size, theme or font change
-     art.drawLive(ctx, front);                  // the squares, the front and its light: only while the front moves
-     art.drawLive(ctx, front, true);            // the same over what is on ctx (one still picture: lines and squares)
-   front counts the sweeps done, 0 to colors.length - 1, then up to colors.length while the squares fade back.
+     art.drawKeys(ctx, t);                      // the squares at t seconds into the story
+     art.status(t);                             // { version, moved, keys }: the page shows it beside the legend
+     art.drawKeys(ctx, t, { keep: true, still: true });   // over what is on ctx, without rings (one picture)
+     art.duration();                            // seconds from the first frame to the last
+     art.stillTime();                           // a moment part-way through, for a still picture
    A square's colour and alpha are batched: one path per colour and alpha step, not one fill per square. */
 (function (root) {
   'use strict';
@@ -29,7 +32,6 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
   const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
   const smooth = (e0, e1, x) => { const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const mix = (a, b, k) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k));
   const STEPS = 5;   // alpha steps of the squares, from under the text to in the open
@@ -40,14 +42,21 @@
     weight: 2.5,        // px, the height of a line
     column: 250,        // px, the width of one file
     gutter: 44,         // px between files
-    calls: 0.08,        // share of the lines that are calls, with a template square
+    calls: 0.08,        // share of the lines that are calls, with a key square
     opacity: 0.3,       // of the lines
     quiet: 0.16,        // what is left of a line under the text
     feather: 72,        // px over which the quiet fades out
-    square: 6,          // px, the template square
+    square: 6,          // px, the key square
     ink: '#f4f4f4',
-    colors: ['#6f6f6f', '#08bdba', '#4589ff'],   // classical, hybrid, post-quantum
-    label: 'prod-signing'
+    colors: ['#6f6f6f', '#4589ff'],   // the old template (classical), the new one (post-quantum)
+    // the story, in seconds
+    keys: 12,           // keys the wall's calls use (never more than there are squares)
+    hold: 1.2,          // policy v1, before it changes
+    lead: 0.8,          // from the new policy version to the first key that moves
+    step: 0.45,         // from one key's move to the next
+    turn: 0.35,         // a key's squares change colour
+    ring: 0.8,          // a ring opens round each square of a key that has just moved, and fades
+    stillKeys: 7        // the still picture: this many keys moved
   };
 
   function StandingLines(params) { this.set(params || {}); }
@@ -107,7 +116,12 @@
         row++;
       }
     }
-    tags.sort((a, b) => a.x - b.x);   // by x, so the front's position splits them in one search
+    // the keys: the squares in a seeded order, dealt to the keys in turn, so every key is used in several
+    // places across the wall and its squares change together. A second generator, so the wall is the same.
+    const rk = rng(p.seed * 7919 + 13), order = tags.map((_, i) => i);
+    for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rk() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    this.keyCount = Math.min(p.keys, tags.length);
+    order.forEach((ti, i) => { tags[ti].key = i % Math.max(1, this.keyCount); });
     this.segs = segs; this.tags = tags;
   };
 
@@ -135,55 +149,57 @@
     ctx.globalAlpha = 1;
   };
 
-  StandingLines.prototype.drawLive = function (ctx, front, keep) {
-    const p = this.p, n = this.rgbs.length, w = this.w, h = this.h, s = p.square, tags = this.tags;
-    if (!keep) ctx.clearRect(0, 0, w, h);
-    const F = Math.max(0, Math.min(n - 1e-4, front || 0));
-    const back = F > n - 1 ? smooth(0, 1, F - (n - 1)) : 0;      // the fade back to the first colour
-    const rev = Math.min(n - 2, Math.floor(F)), u = back ? 1 : F - rev;
-    const pad = 90, fx = -pad + u * (w + 2 * pad);                // where the front is
-    const live = !back && u > 0 && u < 1, next = this.rgbs[rev + 1];
-    // the light the front leaves behind it
-    if (live) {
-      const gr = ctx.createLinearGradient(fx - 220, 0, fx, 0);
-      gr.addColorStop(0, rgba(next, 0)); gr.addColorStop(1, rgba(next, 0.09));
-      ctx.fillStyle = gr; ctx.fillRect(fx - 220, 0, 220, h);
+  // the story's clock: when key j starts to move, the whole length, and a moment part-way through
+  StandingLines.prototype.moveAt = function (j) { const p = this.p; return p.hold + p.lead + j * p.step; };
+  StandingLines.prototype.duration = function () {
+    const p = this.p, n = this.keyCount || 0;
+    return n ? this.moveAt(n - 1) + Math.max(p.turn, p.ring) : p.hold + p.lead;
+  };
+  StandingLines.prototype.stillTime = function () {
+    const k = Math.max(1, Math.min(this.p.stillKeys, this.keyCount || 1));
+    return this.moveAt(k - 1) + this.p.turn + 0.01;   // key k - 1 has turned, key k has not started
+  };
+
+  StandingLines.prototype.drawKeys = function (ctx, t, opts) {
+    const o = opts || {}, p = this.p, w = this.w, h = this.h, s = p.square, tags = this.tags, n = this.keyCount || 0;
+    const from = this.rgbs[0], to = this.rgbs[this.rgbs.length - 1];
+    if (!o.keep) ctx.clearRect(0, 0, w, h);
+    // each key's progress: 0 on the old template, 1 on the new one
+    const prog = [];
+    for (let j = 0; j < n; j++) { const a = this.moveAt(j); prog.push(smooth(a, a + p.turn, t)); }
+    // the squares, one path per colour and alpha step: the keys still on the old template, those on the new
+    // one, and each key that is turning
+    const groups = new Map();
+    const group = (key, col) => { let g = groups.get(key); if (!g) { g = { col, paths: Array.from({ length: STEPS }, () => new Path2D()) }; groups.set(key, g); } return g; };
+    for (const tg of tags) {
+      const k = prog[tg.key] || 0;
+      const g = k <= 0 ? group('from', from) : k >= 1 ? group('to', to) : group(tg.key, mix(from, to, k));
+      g.paths[tg.step].rect(tg.x, tg.y, s, s);
     }
-    // the squares: those the front has passed take the next colour; one path per colour and alpha step
-    let split = 0, lo = 0, hi = tags.length;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (tags[mid].x < fx) lo = mid + 1; else hi = mid; }
-    split = lo;
-    const groups = back ? [[0, tags.length, mix(this.rgbs[n - 1], this.rgbs[0], back)]] : [[0, split, next], [split, tags.length, this.rgbs[rev]]];
-    for (const [a, b, col] of groups) {
-      if (a >= b) continue;
-      const paths = Array.from({ length: STEPS }, () => new Path2D());
-      for (let i = a; i < b; i++) paths[tags[i].step].rect(tags[i].x, tags[i].y, s, s);
-      ctx.fillStyle = css(col);
-      paths.forEach((path, k) => { ctx.globalAlpha = 0.04 + 0.95 * (p.quiet + (1 - p.quiet) * (k / (STEPS - 1))); ctx.fill(path); });
+    for (const g of groups.values()) {
+      ctx.fillStyle = css(g.col);
+      g.paths.forEach((path, k) => { ctx.globalAlpha = 0.04 + 0.95 * (p.quiet + (1 - p.quiet) * (k / (STEPS - 1))); ctx.fill(path); });
+    }
+    // a ring opens round each square of a key that has just moved
+    if (!o.still) {
+      ctx.strokeStyle = css(to); ctx.lineWidth = 1;
+      for (const tg of tags) {
+        const k = (t - this.moveAt(tg.key)) / p.ring;
+        if (!(k > 0 && k < 1)) continue;
+        const z = Math.round(s + 16 * k);
+        ctx.globalAlpha = (1 - k) * 0.85 * (p.quiet + (1 - p.quiet) * (tg.step / (STEPS - 1)));
+        ctx.strokeRect(Math.round(tg.x + s / 2 - z / 2) + 0.5, Math.round(tg.y + s / 2 - z / 2) + 0.5, z, z);
+      }
     }
     ctx.globalAlpha = 1;
-    if (!live) return;
-    // a ring opens round each square the front has just passed
-    ctx.strokeStyle = css(next); ctx.lineWidth = 1;
-    for (let i = split - 1; i >= 0 && fx - tags[i].x < 110; i--) {
-      const tg = tags[i], k = (fx - tg.x) / 110, z = Math.round(s + 16 * k);
-      ctx.globalAlpha = (1 - k) * 0.85 * (p.quiet + (1 - p.quiet) * (tg.step / (STEPS - 1)));
-      ctx.strokeRect(Math.round(tg.x + s / 2 - z / 2) + 0.5, Math.round(tg.y + s / 2 - z / 2) + 0.5, z, z);
-    }
-    // the front: a hairline with the policy's name and its new version at the foot, inside the margins, faded
-    // in and out at the ends of the sweep
-    ctx.globalAlpha = 0.7; ctx.fillStyle = css(next);
-    ctx.fillRect(Math.round(fx), 0, 1, h);
-    const label = `${p.label} v${rev + 2}`;
-    ctx.font = '500 11px "IBM Plex Mono", ui-monospace, Menlo, monospace';
-    ctx.textBaseline = 'middle';
-    const tw = ctx.measureText(label).width + 12, mg = Math.min(32, w * 0.05);
-    let lx = fx + 10 + tw > w - mg ? Math.round(fx) - 10 - tw : Math.round(fx) + 10;
-    lx = Math.max(mg, Math.min(w - mg - tw, lx));
-    const ly = h - 26, fade = smooth(0, 0.06, u) * (1 - smooth(0.94, 1, u));
-    ctx.globalAlpha = fade; ctx.fillRect(lx, ly - 3, 6, 6);
-    ctx.globalAlpha = 0.78 * fade; ctx.fillStyle = css(this.inkRgb); ctx.fillText(label, lx + 12, ly + 0.5);
-    ctx.globalAlpha = 1;
+  };
+
+  // where the story is at t: the policy's version (1, then 2), and how many keys have moved
+  StandingLines.prototype.status = function (t) {
+    const p = this.p, n = this.keyCount || 0;
+    let moved = 0;
+    for (let j = 0; j < n; j++) if (t >= this.moveAt(j) + p.turn) moved++;
+    return { version: t >= p.hold ? 2 : 1, moved, keys: n };
   };
 
   StandingLines.DEFAULTS = DEFAULTS;
