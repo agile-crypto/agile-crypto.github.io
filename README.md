@@ -102,3 +102,19 @@ python3 tools/serve.py . 8000    # then open http://localhost:8000/
 
 `tools/serve.py` is `python3 -m http.server` that sends `Cache-Control: no-cache`, so the browser never shows an
 old copy of a page or script you have just changed. With the plain server, reload with Ctrl+Shift+R after a change.
+
+## Publishing and rolling back
+
+GitHub Pages serves `main`: a push to `main` publishes the site in about a minute.
+
+The site as published before the redesign is kept as the tag `site-before-redesign` (73cf0a1). To go back to it
+without rewriting history, revert the redesign's commits and push:
+
+```bash
+git checkout main && git pull
+git revert --no-edit site-before-redesign..main   # one revert commit per redesign commit
+git diff site-before-redesign HEAD                 # empty: the files are exactly the old site
+git push origin main
+```
+
+The redesign stays on the branch `redesign/scroll-story`, so it can be published again later.
