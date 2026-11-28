@@ -11,7 +11,7 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
 | `get-started.html` | Quickstart (grpcurl against citius-server), C in-process, install, documentation links |
 | `templates.html` | What a template records, how a key request selects one, template status, the discovery RPCs |
 | `releases.html` | Components, their versions and the spec each follows |
-| `research.html` | The two arXiv papers and BibTeX |
+| `research.html` | The MAgiCS 2026 paper, the two arXiv papers, the PKIC 2025 talk and BibTeX |
 | `contribute.html` | Ways to contribute, setup per repository, spec changes, vulnerability reporting, community |
 
 ## Layout

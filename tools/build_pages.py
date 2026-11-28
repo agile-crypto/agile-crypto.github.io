@@ -397,7 +397,19 @@ page('releases.html', 'releases', 'Citius releases: components and versions',
      'Releases', 'Seven core repositories follow one specification. This page shows the current version of each repository and the specification version that it follows.', rel)
 
 # ---------------------------------------------------------------- research.html
-BIB = '''@misc{rameshan2026intent,
+BIB = '''@inproceedings{rameshan2026magics,
+  title     = {Cryptographic Agility for Applications: An Assessment Framework and Principled API Design},
+  author    = {Rameshan, Navaneeth and Messmer, Gregoire},
+  booktitle = {Migration and Agility in Cryptographic Systems (MAgiCS 2026)},
+  editor    = {Loebenberger, Daniel and St{\\"o}ttinger, Marc},
+  series    = {Communications in Computer and Information Science},
+  publisher = {Springer Nature Switzerland},
+  pages     = {165--185},
+  year      = {2026},
+  doi       = {10.1007/978-3-032-28946-9_9}
+}
+
+@misc{rameshan2026intent,
   title         = {Intent-Based Cryptographic API Design for Cryptographic Agility},
   author        = {Rameshan, Navaneeth and Messmer, Gregoire},
   year          = {2026},
@@ -417,6 +429,11 @@ BIB = '''@misc{rameshan2026intent,
   url           = {https://arxiv.org/abs/2606.13425}
 }'''
 res = []
+res.append(sec('magics', 'Cryptographic Agility for Applications: An Assessment Framework and Principled API Design', '''        <p class="muted-meta">Navaneeth Rameshan and Gregoire Messmer. MAgiCS 2026, the first workshop on Migration and Agility in Cryptographic Systems, Rome, 10 May 2026, co-located with Eurocrypt 2026. Communications in Computer and Information Science, Springer, 2026, pages 165–185.</p>
+        <blockquote class="abstract"><p>The impending post-quantum cryptographic transition requires replacing algorithms across entire software portfolios, yet no systematic method exists for decomposing cryptographic agility into assessable dimensions. … These gaps are independent and individually sufficient to prevent agile migration, explaining why post-quantum transition remains a code-change problem despite decades of API progress.</p></blockquote>
+        <p>This peer-reviewed paper has the seven-dimension assessment framework, the thirteen design principles and the evaluation of six systems: PKCS#11, OpenSSL 3.0, JCA, Google Tink, AWS KMS and HashiCorp Vault Transit.</p>
+        <div class="btn-row"><a class="btn btn--secondary" href="https://doi.org/10.1007/978-3-032-28946-9_9">Read the workshop paper</a><a class="link" href="https://magics-workshop.cs.hs-rm.de/">About the MAgiCS workshop</a></div>
+'''))
 res.append(sec('assessment', 'An Assessment Framework for Application-Level Cryptographic Agility', '''        <p class="muted-meta">Navaneeth Rameshan and Gregoire Messmer, IBM Research Europe, Zurich. arXiv:2606.13425, cs.CR, 11 June 2026.</p>
         <blockquote class="abstract"><p>We introduce a component-based assessment framework that characterizes application-level cryptographic agility along seven orthogonal dimensions: three coupling dimensions that measure what the application code knows about algorithms and providers, a cross-cutting decoupling mechanism, a governance authority dimension, and two agility enablers that measure actual migration capability.</p></blockquote>
         <div class="btn-row"><a class="btn btn--secondary" href="https://arxiv.org/abs/2606.13425">Read the framework paper</a><a class="link" href="https://arxiv.org/pdf/2606.13425">Download the PDF</a></div>
@@ -433,12 +450,16 @@ res.append(sec('design', 'Intent-Based Cryptographic API Design for Cryptographi
           <li>Three types of key evolution: rotation, transformation and migration. Each key keeps its version history.</li>
         </ul>
         <p>The paper ends with a full migration scenario. The post-quantum transition is an operational procedure, and the application code does not change.</p>'''))
-res.append(sec('cite', 'How to cite', f'''        <p>If you use Citius or its design in your work, cite the design paper. For the assessment and the comparison of existing APIs, cite the framework paper.</p>
+res.append(sec('talks', 'Talks', '''        <h3>A Framework for Cryptographic Agility</h3>
+        <p class="muted-meta">Navaneeth Rameshan. <a href="https://pkic.org/events/2025/pqc-conference-kuala-lumpur-my/">PKI Consortium Post-Quantum Cryptography Conference</a>, Kuala Lumpur, Malaysia, 29 October 2025.</p>
+        <p>How to design cryptographic systems for the post-quantum transition with four building blocks: abstraction, policy, key lifecycle management and pluggable back ends. The design is modular, and a system can add agility one level at a time.</p>
+        <div class="btn-row"><a class="btn btn--secondary" href="https://www.youtube.com/watch?v=F3f0IrlIkMs">Watch the talk</a><a class="link" href="https://pkic.org/events/2025/pqc-conference-kuala-lumpur-my/WED_B_1200_navaneeth-rameshan_a-framework-for-cryptographic-agility_merged.pdf">Download the slides (PDF)</a></div>'''))
+res.append(sec('cite', 'How to cite', f'''        <p>If you use Citius or its design in your work, cite the design paper. For the assessment and the comparison of existing APIs, cite the framework paper. For a single peer-reviewed reference, cite the MAgiCS paper.</p>
 {code(BIB)}
         <p>This page will list new papers and talks when they are published.</p>'''))
-page('research.html', 'research', 'Citius research: two papers on cryptographic agility and how to cite them',
-     'The two arXiv papers that are the basis of Citius: a framework that assesses cryptographic agility in six APIs, and the design of the intent-based API.',
-     'Research behind Citius', 'Two IBM Research papers are the basis of Citius. The first paper measures how difficult an algorithm change is with current cryptographic APIs. The second paper designs the API that Citius implements.', res)
+page('research.html', 'research', 'Citius research: papers and talks on cryptographic agility, and how to cite them',
+     'The papers and talks that are the basis of Citius: a MAgiCS 2026 workshop paper, a framework that assesses cryptographic agility in six APIs, the design of the intent-based API, and a PKI Consortium talk.',
+     'Research behind Citius', 'Three IBM Research papers are the basis of Citius. The MAgiCS 2026 workshop paper is peer reviewed. Of the two arXiv papers, the first measures how difficult an algorithm change is with current cryptographic APIs, and the second designs the API that Citius implements.', res)
 
 # ---------------------------------------------------------------- contribute.html
 con = []
