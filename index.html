@@ -342,7 +342,7 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
             </div>
             <i class="story__mark story__mark--tl"></i><i class="story__mark story__mark--tr"></i><i class="story__mark story__mark--bl"></i><i class="story__mark story__mark--br"></i>
             <p class="story__name" data-story-name>Abstract API</p>
-            <p class="story__rpc" data-story-rpc>CryptoService/Sign</p>
+            <p class="story__rpc" data-story-rpc>KeyManagementService/CreateKey, then Sign</p>
             <div class="story__progress"><i></i></div>
           </div>
           <nav class="story__rail" aria-label="Parts of the API">
@@ -358,13 +358,13 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
           </nav>
         </div>
         <ol class="story__chapters">
-          <li class="story__ch" id="ch-intent" data-name="Abstract API" data-rpc="CryptoService/Sign">
+          <li class="story__ch" id="ch-intent" data-name="Abstract API" data-rpc="KeyManagementService/CreateKey, then Sign">
             <p class="story__kicker">Abstract API</p>
-            <h3>Name only your intent</h3>
-            <p>Your code signs with the key's name. It does not name an algorithm, a curve or a buffer size: the key's template decides them, and the policy chose the template when the key was created.</p>
+            <h3>Say what a key is for, once</h3>
+            <p>You give a key its purpose when you create it: standard signatures, under the policy prod-signing. The policy turns that purpose into a template, and the key keeps the purpose for life. From then on, your code uses the key by its name.</p>
             <div class="story__io">
-              <div class="story__io-part"><p class="story__io-h">You ask</p><dl><div><dt>call</dt><dd>Sign</dd></div><div><dt>key</dt><dd>contract-signing-key</dd></div><div><dt>input</dt><dd>your document</dd></div></dl></div>
-              <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>signature</dt><dd>ECDSA P-256, from the key's template</dd></div><div><dt>metadata</dt><dd>key version 1, to verify with later</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">You ask</p><dl><div><dt>key</dt><dd>contract-signing-key</dd></div><div><dt>purpose</dt><dd>standard signatures</dd></div><div><dt>policy</dt><dd>prod-signing</dd></div><div><dt>then</dt><dd>Sign, with only the key's name and your document</dd></div></dl></div>
+              <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>template</dt><dd>ecdsa-p256-sha256-der, chosen by the policy</dd></div><div><dt>signature</dt><dd>ECDSA P-256, key version&nbsp;1</dd></div></dl></div>
             </div>
           </li>
           <li class="story__ch" id="ch-transform" data-name="Key transformation" data-rpc="KeyManagementService/TransformKey">
@@ -403,7 +403,7 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
               <div class="story__io-part"><p class="story__io-h">You get</p><dl><div><dt>software</dt><dd class="no">does not qualify</dd></div><div><dt>openssl</dt><dd class="no">does not qualify</dd></div><div><dt>openssl-fips</dt><dd class="ok">chosen</dd></div></dl></div>
             </div>
           </li>
-          <li class="story__ch" id="ch-access" data-name="Access control" data-rpc="token claim: urn:citius:allowed_key_patterns">
+          <li class="story__ch" id="ch-access" data-name="Access control" data-rpc="token: urn:citius:allowed_key_patterns">
             <p class="story__kicker">Access control</p>
             <h3>Decide which keys each caller may use</h3>
             <p>When you turn on authentication, each caller's token lists the key names that the caller may use, as patterns. A deny pattern wins over an allow pattern, and an empty allow list denies every key. Authentication is off by default.</p>
@@ -412,7 +412,7 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
               <div class="story__io-part"><p class="story__io-h">Result</p><dl><div><dt>contract-signing-key</dt><dd class="ok">allowed</dd></div><div><dt>contract-root</dt><dd class="no">denied: a deny pattern wins</dd></div><div><dt>payroll-key</dt><dd class="no">denied: no allow pattern</dd></div></dl></div>
             </div>
           </li>
-          <li class="story__ch" id="ch-authz" data-name="Authorization" data-rpc="token claim: urn:citius:permissions">
+          <li class="story__ch" id="ch-authz" data-name="Authorization" data-rpc="token: urn:citius:permissions">
             <p class="story__kicker">Authorization</p>
             <h3>Grant each operation on its own</h3>
             <p>Each RPC needs a permission in the caller's token, and the server denies an RPC that has no rule. A service that can sign cannot change keys: TransformKey and MigrateKey need citius:keys:rotate.</p>
