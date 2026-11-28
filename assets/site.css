@@ -31,8 +31,16 @@ html main > section.hero { height: min(100svh, 1000px); }
   .hero__art > .ly-piece--main { left: 0; width: calc(100% + var(--ly-cut)); bottom: auto; }
   .hero__art .ui-code { height: auto; }
 }
-.hero__art .ui-code .c { color: var(--c-ink-3); }
-.hero__art .ui-code .s { color: var(--c-ink); }
+/* the hero's Go: code in the full ink, each kind of token its own hue (IBM colour 70 on light, 40 on dark,
+   every one at least 6:1 on the window and on a marked line's wash). The kit's tints of one grey made the
+   code and its comments nearly the same colour, and Plex Mono has no italic here to tell them apart. */
+.hero__art .ui-code, .intent-win { --code-ink: var(--c-ink); --code-c: #0e6027; --code-f: #0043ce; --code-s: #9f1853; --code-k: #6929c4; }
+html[data-theme="dark"] .hero__art .ui-code, html[data-theme="dark"] .intent-win { --code-c: #42be65; --code-f: #78a9ff; --code-s: #ff7eb6; --code-k: #be95ff; }
+.hero__art .ui-code__pre, .it-app code { color: var(--code-ink); }
+.hero__art .ui-code .c, .it-app .c { color: var(--code-c); font-style: normal; }
+.hero__art .ui-code .f, .it-app .f { color: var(--code-f); }
+.hero__art .ui-code .s, .it-app .s { color: var(--code-s); }
+.hero__art .ui-code .k, .it-app .k { color: var(--code-k); font-weight: 400; }
 .hero__art .ui-code__pre, .hero__art .ui-code { --u-text-2: var(--c-ink); }
 
 /* the hero window: one tab per way to ask for a key (assets/hero-tabs.js), the code, what comes back, and
