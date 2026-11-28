@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
 <link rel="stylesheet" href="assets/diagrams/diagram.css">
 <link rel="stylesheet" href="assets/site.css?v=21">
-<link rel="stylesheet" href="assets/story.css?v=3">
+<link rel="stylesheet" href="assets/story.css?v=4">
 <link rel="stylesheet" href="assets/ibm.css?v=27">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>
@@ -544,7 +544,7 @@ cargo xtask all</code></pre></div>
   // thread), or at once when the visitor gets near it first; if it cannot run, the chapters stand as plain text
   const sec = document.getElementById('how');
   if (sec) {
-    let go = () => { go = () => {}; import('./assets/story.js?v=3').catch((e) => { console.warn('story', e); sec.classList.add('story--off'); }); };
+    let go = () => { go = () => {}; import('./assets/story.js?v=4').catch((e) => { console.warn('story', e); sec.classList.add('story--off'); }); };
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '100% 0px' }) : null;
     if (io) io.observe(sec);
     const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => go(), { timeout: 4000 });

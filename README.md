@@ -47,7 +47,9 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
   "What Citius lets you do". One point sculpture re-forms per chapter (intent, transformation, migration, policy,
   providers, access control, authorization) as the visitor scrolls. The point clouds are built, and the lite
   stills painted, in a Web Worker; WebGL moves the points on the GPU with one draw call a frame, and nothing is
-  drawn while the page is still. `?story=2d` shows the stills. Without JavaScript the chapters read as text. Each
+  drawn while the page is still. Without a GPU the points still fly as you scroll: the worker paints each frame
+  of the morph into a canvas it owns (OffscreenCanvas), and at rest the page shows the still image with no canvas
+  on view. `?story=2d` shows the stills. Without JavaScript the chapters read as text. Each
   chapter shows what you ask (or set) and what you get as label and value rows (`.story__io`), not code: the
   code is in the hero.
 - `assets/media/`, `assets/media.js`: the animated figures (template entry, intent to template; deployment modes is built but hidden: `SHOW_DEPLOY` in `tools/build_pages.py`) as

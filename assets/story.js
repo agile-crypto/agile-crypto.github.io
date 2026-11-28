@@ -15,11 +15,14 @@
      once, and a frame binds two of them while the shader moves every point (one draw call). The page's own work
      per frame is a few numbers.
    - 'lite' tier (no hardware graphics) or no WebGL: the worker paints one still picture per chapter and hands it
-     over as an image, and the page cross-fades two <img> elements. There is no canvas on the page at all: without
-     hardware graphics the browser re-sends every canvas to the compositor whenever anything on the page changes,
-     while an image is drawn once and kept.
+     over as an image. At rest the page shows that image and has no canvas on view: without hardware graphics
+     the browser re-sends every canvas to the compositor whenever anything on the page changes, while an image
+     is drawn once and kept. Between two pictures the points still fly as the visitor scrolls: the worker paints
+     each frame of the morph into a canvas it owns (OffscreenCanvas), the newest asked for only, and the page
+     sends it a few numbers a frame. The canvas is shown only while a morph is on view. Without OffscreenCanvas
+     the two images cross-fade instead.
    - Reduced motion: the pictures change without morphing or fading. No script: the chapters stand as text. */
-import { IDS, floor, builder, withFloor, randoms, paintStill } from './story-points.js?v=3';
+import { IDS, floor, builder, withFloor, randoms, paintStill } from './story-points.js?v=4';
 
 const section = document.getElementById('how');
 const stage = section && section.querySelector('[data-story-stage]');
@@ -73,7 +76,7 @@ function got(k, pos, pal) {
 function gotStill(gen, k, blob) {
   if (gen !== stillGen || k < 0 || !renderer || !renderer.put) return;
   renderer.put(k, URL.createObjectURL(blob));
-  drawStill();   // no frame needed: at most an image source changes, and it decodes off the main thread
+  if (morph) kick(); else drawStill();   // no frame needed: at most an image source changes, and it decodes off the main thread
 }
 const nearest = (first) => IDS.map((_, i) => i).sort((a, b) => Math.abs(a - first) - Math.abs(b - first) || a - b).map((i) => IDS[i]);
 
@@ -82,10 +85,12 @@ let worker = null, workerOff = false, lastAsk = null;
 function getWorker() {
   if (worker || workerOff) return worker;
   try {
-    worker = new Worker(new URL('./story-worker.js?v=3', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL('./story-worker.js?v=4', import.meta.url), { type: 'module' });
     worker.onmessage = (e) => {
       const d = e.data;
-      if (d.error) { console.warn('story: worker', d.error); workerFails(); }
+      if (d.morphed) onMorphed(d.morphed);
+      else if (d.morphError) { console.warn('story: morph', d.morphError); morphOff(); }
+      else if (d.error) { console.warn('story: worker', d.error); workerFails(); }
       else if (d.pos) got(IDS.indexOf(d.id), d.pos, d.pal);
       else if (d.blob) gotStill(d.gen, IDS.indexOf(d.id), d.blob);
     };
@@ -96,6 +101,7 @@ function getWorker() {
 function workerFails() {
   if (worker) worker.terminate();
   worker = null; workerOff = true;
+  morphOff();
   if (lastAsk) onPage(lastAsk);
 }
 function ask(m) {
@@ -281,6 +287,84 @@ function imagesRenderer(at) {
   };
 }
 
+// ---------------------------------------------------------------- lite: the morph between two stills, painted by the worker
+// One canvas after the two images, handed to the worker once. While a morph is on view the stage is .is-morphing:
+// the canvas is on and the images are hidden; at rest on a picture the image is on and the canvas is out of the
+// layout (display: none), so a still page has no canvas for the browser to re-send. The canvas is shown only once
+// the worker has painted the frame asked for, and hidden only once the image of the picture is on, in the same
+// task, so the switch is never seen.
+let morph = null;
+function setupMorph() {
+  if (!renderer || renderer.kind !== '2d' || !renderer.els) return;
+  const wk = getWorker();
+  if (!wk || !('transferControlToOffscreen' in HTMLCanvasElement.prototype)) return;
+  const cv = document.createElement('canvas');
+  cv.className = 'story__canvas story__morph';
+  cv.setAttribute('aria-hidden', 'true');
+  renderer.els[1].after(cv);
+  try {
+    const off = cv.transferControlToOffscreen();
+    wk.postMessage({ type: 'morph-canvas', canvas: off }, [off]);
+  } catch (e) { cv.remove(); return; }
+  morph = { cv, seq: 0, acked: 0, want: false, on: false, frames: 0 };
+  stage.dataset.morph = '';
+}
+function morphOff() {
+  if (!morph) return;
+  morph.cv.remove();
+  morph = null;
+  delete stage.dataset.morph;
+  stage.classList.remove('is-morphing');
+}
+function morphShow(on) {
+  if (!morph || morph.on === on) return;
+  morph.on = on;
+  morph.cv.classList.toggle('is-on', on);
+  stage.classList.toggle('is-morphing', on);
+}
+function onMorphed(seq) {
+  if (!morph) return;
+  morph.acked = seq;
+  morph.frames++;
+  if (morph.want) morphShow(true);
+}
+function askMorph(k, k2, mix, V) {
+  morph.want = true;
+  worker.postMessage({ type: 'morph', seq: ++morph.seq, N, seed: SEED, step: FLOOR_STEP, a: IDS[k], b: IDS[k2], mix, lift: 0.55,
+    P, V, w: Math.round(W * dpr), h: Math.round(H * dpr), size: innerWidth < 640 ? 2.1 : 2.3, dpr, dist, colors, dark });
+}
+// the rotation of the lite story between two beats: it meets each still's exactly at the ends
+const liteView = (k, k2, mix) => viewAt(k, mix, BEATS[k].q + (BEATS[k2].q - BEATS[k].q) * mix, false);
+// one frame of the lite story with a morph; true while it has more to do
+function tickLite(dt) {
+  const target = qNow();
+  if (!morph || reducedMQ.matches || !worker) { morphShow(false); if (morph) morph.want = false; drawStill(); return false; }
+  qShown += (target - qShown) * (1 - Math.exp(-dt * 7));
+  if (Math.abs(target - qShown) < 0.0004) qShown = target;
+  chapterUI(qShown);
+  const [k, m] = beatAt(qShown), k2 = Math.min(k + 1, BEATS.length - 1);
+  if (m <= 0 || m >= 1 || k === k2) {
+    // at rest on a picture: its still, once it is there; until then the morph's last frame stays
+    const beat = m < 0.5 ? k : k2;
+    morph.want = false;
+    const asked = renderer.show(beat);
+    if (asked && renderer.shown() === beat) {
+      morphShow(false);
+      const key = beat + '@' + sizeKey;
+      if (key !== chipsFor) { chipsFor = key; placeChips(beat, viewAt(beat, 0, BEATS[beat].q, false), 1); }
+      return qShown !== target;
+    }
+    if (morph.on && morph.lastMix !== m) { morph.lastMix = m; askMorph(k, k2, m, liteView(k, k2, m)); morph.want = false; }
+    return asked || qShown !== target;   // the image is decoding: look again next frame
+  }
+  const V = liteView(k, k2, m);
+  morph.lastMix = m;
+  askMorph(k, k2, m, V);
+  chipsFor = '';
+  placeChips(m < 0.5 ? k : k2, V, 1 - Math.abs(m - (m < 0.5 ? 0 : 1)) * 2);
+  return qShown !== target;
+}
+
 // ---------------------------------------------------------------- the conductor
 let colors, dark = false, W = 1, H = 1, dpr = 1, dist = 10, P = perspective(Math.PI / 6, 1, 0.1, 60);
 let tops = [], hs = [], stageTop = 0, stageH = 0, sizeKey = '', chipsFor = '';
@@ -422,9 +506,9 @@ function requestStills() {
 function tick(now) {
   raf = 0;
   if (!renderer || !visible || document.hidden) { last = 0; return; }
-  if (renderer.kind !== 'webgl') { drawStill(); return; }
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
   last = now;
+  if (renderer.kind !== 'webgl') { if (tickLite(dt)) raf = requestAnimationFrame(tick); else last = 0; return; }
   const target = qNow(), still = reducedMQ.matches;
   qShown = still ? target : qShown + (target - qShown) * (1 - Math.exp(-dt * 7));
   if (Math.abs(target - qShown) < 0.0004) qShown = target;
@@ -458,7 +542,7 @@ async function main() {
   size(); measure();
   qShown = qNow();
   if (renderer.kind === 'webgl') ask({ type: 'build', N, seed: SEED, step: FLOOR_STEP, order: nearest(beatAt(qShown)[0]) });
-  else requestStills();
+  else { requestStills(); setupMorph(); }
   const lite = () => renderer.kind !== 'webgl';
 
   // re-measure when anything on the page changes size: fonts, a picture above, the window
@@ -474,7 +558,7 @@ async function main() {
   addEventListener('citius:theme', () => { readColors(); if (lite()) requestStills(); kick(); });
   if (renderer.kind === 'webgl') renderer.canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    useImages(); size(); requestStills(); kick();
+    useImages(); size(); requestStills(); setupMorph(); kick();
   });
   frame.addEventListener('pointermove', (e) => {
     if (!fineMQ.matches || reducedMQ.matches || renderer.kind !== 'webgl') return;
@@ -486,6 +570,7 @@ async function main() {
   new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) kick(); }, { rootMargin: '120px 0px' }).observe(section);
   window.__story = { q: () => qShown, beat: () => beatAt(qShown), renderer: () => renderer && renderer.kind, points: TOTAL, tier,
     frames: () => frames.filter(Boolean).length, stills: () => (renderer && renderer.count ? renderer.count() : 0), shown: () => (renderer && renderer.shown ? renderer.shown() : -1),
+    morph: () => (morph ? { on: morph.on, want: morph.want, asked: morph.seq, painted: morph.frames } : null),
     timing: () => ({ start: Math.round(T0), renderer: Math.round(T1 - T0), first: firstAt ? Math.round(firstAt - T0) : null }) };
 }
 

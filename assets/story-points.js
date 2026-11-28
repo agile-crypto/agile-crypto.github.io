@@ -327,6 +327,46 @@ export function paintStill(g, pos, pal, rnd, s) {
   });
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
+// ---------------------------------------------------------------- one frame of a morph, painted in 2D
+// The 'lite' story without a GPU: the points of picture A fly to their places in picture B as the visitor scrolls,
+// with the WebGL shader's own timing (a sweep from left to right, a little random delay, a lift in flight), and
+// painted like a still: a small square per point, one path per colour. At mix 0 it is A's still, at mix 1 B's.
+//   a, b: pos of the two pictures (with the floor); pa, pb: their palettes; s: as paintStill, plus mix and lift
+export function paintMorph(g, a, b, pa, pb, rnd, s) {
+  const P = s.P, V = s.V, w = s.w, h = s.h, base = s.size * s.dpr, n = pa.length, mix = s.mix, lift = s.lift;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.globalCompositeOperation = s.dark ? 'lighter' : 'source-over';
+  const paths = s.colors.map(() => new Path2D());
+  for (let i = 0; i < n; i++) {
+    const j = i * 3, r = i * 4;
+    const ax = a[j], ay = a[j + 1], az = a[j + 2], dx = b[j] - ax, dy = b[j + 1] - ay, dz = b[j + 2] - az;
+    const sweep = Math.min(1, Math.max(0, (ax + 3) / 6));
+    const d = 0.6 * (0.7 * sweep + 0.3 * rnd[r]);
+    let t = Math.min(1, Math.max(0, (mix - d) / 0.4));
+    t = t * t * (3 - 2 * t);
+    let x = ax + dx * t, y = ay + dy * t, z = az + dz * t;
+    if (t > 0 && t < 1) {
+      const travel = Math.min(1, Math.hypot(dx, dy, dz) * 1.4);
+      if (travel > 0) {
+        const ang = rnd[r + 2] * 6.2831853, ux = Math.cos(ang), uy = Math.sin(ang) * 0.7, uz = 0.8 + rnd[r + 3];
+        const k = Math.sin(Math.PI * t) * lift * travel * (0.35 + 0.65 * rnd[r + 3]) / Math.hypot(ux, uy, uz);
+        x += ux * k; y += uy * k; z += uz * k;
+      }
+    }
+    const vx = V[0] * x + V[4] * y + V[8] * z + V[12], vy = V[1] * x + V[5] * y + V[9] * z + V[13], cw = -(V[2] * x + V[6] * y + V[10] * z + V[14]);
+    if (cw < 0.1) continue;
+    const q = base * (0.8 + 0.45 * rnd[r + 1]) * (s.dist / Math.max(0.5, cw));
+    paths[(t < 0.5 ? pa[i] : pb[i]) | 0].rect((P[0] * vx / cw * 0.5 + 0.5) * w - q / 2, (0.5 - P[5] * vy / cw * 0.5) * h - q / 2, q, q);
+  }
+  paths.forEach((p, i) => {
+    const c = s.colors[i];
+    g.fillStyle = `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
+    g.globalAlpha = c[3] * 0.85;
+    g.fill(p);
+  });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+}
 // the points every picture shares, after its own: the floor grid, in the dust colour; and the per-point random
 // numbers (size, delay, direction of flight), the same on the page and in the worker
 export function withFloor(N, pos, pal, F) {
