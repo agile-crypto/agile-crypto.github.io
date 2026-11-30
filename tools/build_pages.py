@@ -290,60 +290,99 @@ if SHOW_DEPLOY:
 {deploy_trs}
           </tbody>
         </table></div>'''))
-QS_STEPS = """# 2. create a policy: it lists the templates that its keys can use
-jq -Rs '{name: "prod-signing", policyDocument: .}' policy.json \
-  | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoPolicyService/CreateCryptoPolicy
+QS_SERVER = """git clone https://github.com/agile-crypto/citius-server
+cd citius-server
+make run-dev"""
 
-# 3. create a key from a scope: a standard signature, no algorithm
-grpcurl -plaintext -d '{"name": "contract-signing-key", "policy": "prod-signing",
+QS_POLICY = r"""jq -Rs '{name: "prod-signing", policyDocument: .}' policy.json \
+  | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoPolicyService/CreateCryptoPolicy"""
+
+QS_KEY = r"""grpcurl -plaintext -d '{"name": "contract-signing-key", "policy": "prod-signing",
   "scopeSpec": {"signature": {"scope": "SIGNATURE_SCOPE_STANDARD"}}}' \
-  localhost:50051 caas.crypto.v1.KeyManagementService/CreateKey | jq '.keyMetadata | {templateId, version}'
+  localhost:50051 caas.crypto.v1.KeyManagementService/CreateKey | jq '.keyMetadata | {templateId, version}'"""
 
-# 4. sign with the key name ("contract v1" in base64), then verify
-grpcurl -plaintext -d '{"keyName": "contract-signing-key", "input": "Y29udHJhY3QgdjE=", "noContext": {}}' \
+QS_SIGN = r"""grpcurl -plaintext -d '{"keyName": "contract-signing-key", "input": "Y29udHJhY3QgdjE=", "noContext": {}}' \
   localhost:50051 caas.crypto.v1.CryptoService/Sign > sig.json
 jq '{keyName: "contract-signing-key", input: "Y29udHJhY3QgdjE=", signature, metadata, noContext: {}}' sig.json \
-  | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoService/Verify | jq '{valid}'
+  | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoService/Verify | jq '{valid}'"""
 
-# 5. move the key to a quantum-safe template. The Sign request does not change.
-grpcurl -plaintext -d '{"name": "contract-signing-key",
+QS_TRANSFORM = r"""grpcurl -plaintext -d '{"name": "contract-signing-key",
   "scopeSpec": {"signature": {"scope": "SIGNATURE_SCOPE_STANDARD", "security": {"quantumSafe": true}}}}' \
   localhost:50051 caas.crypto.v1.KeyManagementService/TransformKey | jq '.keyMetadata | {templateId, version}'"""
 
-QS_OUT = """# step 3
-{ "templateId": "ecdsa-p256-sha256-der", "version": 1 }
-# step 4
-{ "valid": true }
-# step 5
-{ "templateId": "ml-dsa-65", "version": 2 }"""
+C_PREFIX = '$HOME/.local/agilecrypto'
 
-gs.append(sec('quickstart', 'Quickstart: sign, then move the key to ML-DSA', f'''        <p>This quickstart takes about five minutes. You need <a class="link" href="https://github.com/fullstorydev/grpcurl">grpcurl</a> and jq. You run the reference server and create a policy and a key from a scope. Then you sign, verify and move the key to a quantum-safe template.</p>
-        <h3>1. Run citius-server</h3>
-{code("""git clone https://github.com/agile-crypto/citius-server
-cd citius-server
-make run-dev    # gRPC on 127.0.0.1:50051 with reflection, no authentication, no TLS""")}
-        <h3>2. Save the policy as policy.json</h3>
-{code(POLICY)}
-        <h3>3. Create, sign, verify, transform</h3>
-{code(QS_STEPS)}
-        <p>The commands return these results:</p>
-{code(QS_OUT)}
-        <p>Run the Verify command of step 4 again after step 5. The old signature is still valid against key version 1. A new Sign uses key version 2 and makes an ML-DSA-65 signature of 3,309 bytes.</p>
-        <div class="note"><p>The server keeps keys in memory. When you restart the server, the key store is empty.</p></div>'''))
-gs.append(sec('in-process', 'In-process from C', f'''        <p>libagilecrypto is the C API, written in Rust. You need a Rust toolchain, libclang for bindgen and a C compiler. The install command writes the library, the headers, a pkg-config file and a CMake package.</p>
-{code("""git clone https://github.com/agile-crypto/citius-c-api
+QS_BREW = r"""brew install go openssl@3 grpcurl jq
+export PKG_CONFIG_PATH="$(brew --prefix openssl@3)/lib/pkgconfig"
+"""
+
+C_INSTALL = f"""git clone https://github.com/agile-crypto/citius-c-api
 git clone https://github.com/agile-crypto/citius-rust
 cd citius-rust
-cargo xtask install --prefix /opt/agilecrypto
-cc app.c $(pkg-config --cflags --libs agilecrypto)""")}
+cargo xtask install --prefix "{C_PREFIX}"
+"""
+
+C_CMAKE = f"""cmake -S . -B build -DCMAKE_PREFIX_PATH="{C_PREFIX}"
+cmake --build build"""
+
+C_BUILD = rf"""export PKG_CONFIG_PATH="{C_PREFIX}/lib/pkgconfig"
+cd examples/c
+cc 02_sign_verify.c $(pkg-config --cflags --libs agilecrypto) \
+  -Wl,-rpath,"{C_PREFIX}/lib" -o sign_verify
+./sign_verify"""
+
+gs.append(sec('quickstart', 'Quickstart: sign, then move the key to ML-DSA', f'''        <p>This quickstart takes about five minutes. You run the reference server and create a policy and a key from a scope. Then you sign, verify and move the key to a quantum-safe template.</p>
+        <p>You need Go 1.26 or later, OpenSSL 3.5 or later, <a class="link" href="https://github.com/fullstorydev/grpcurl">grpcurl</a> and jq. The server build finds OpenSSL with pkg-config. On macOS with Homebrew, run these commands. Then do step 1 in the same terminal.</p>
+{code(QS_BREW)}
+        <p>On Linux, install the OpenSSL development package of your distribution. Make sure that its version is 3.5 or later.</p>
+        <h3>1. Run citius-server</h3>
+        <p>Run these commands in a terminal. The server listens for gRPC on 127.0.0.1:50051, with reflection, no authentication and no TLS. It stays in the foreground: keep this terminal open.</p>
+{code(QS_SERVER)}
+        <h3>2. Save the policy</h3>
+        <p>Open a second terminal. Do all the subsequent steps in this terminal. Save this text as <code>policy.json</code> in the current directory:</p>
+{code(POLICY)}
+        <h3>3. Create the policy and the key</h3>
+        <p>Create the policy. The policy lists the templates that its keys can use.</p>
+{code(QS_POLICY)}
+        <p>Create a key from a scope. The request asks for a standard signature and does not name an algorithm.</p>
+{code(QS_KEY)}
+        <p>The server selects a template from the policy:</p>
+{code("""{ "templateId": "ecdsa-p256-sha256-der", "version": 1 }""")}
+        <h3>4. Sign and verify</h3>
+        <p>Sign the text &ldquo;contract v1&rdquo; (in base64) with the key name. Then verify the signature.</p>
+{code(QS_SIGN)}
+{code("""{ "valid": true }""")}
+        <h3>5. Move the key to a quantum-safe template</h3>
+        <p>Ask for the same scope, but quantum-safe. The Sign request does not change.</p>
+{code(QS_TRANSFORM)}
+{code("""{ "templateId": "ml-dsa-65", "version": 2 }""")}
+        <p>Run only the Verify command of step 4 again. The old signature in <code>sig.json</code> is still valid against key version 1. A new Sign uses key version 2 and makes an ML-DSA-65 signature of 3,309 bytes.</p>
+        <div class="note"><p>The server keeps keys in memory. When you restart the server, the key store is empty.</p></div>'''))
+gs.append(sec('in-process', 'In-process from C', f'''        <p>libagilecrypto is the C API, written in Rust. You need a Rust toolchain, libclang for bindgen and a C compiler. The install command writes the library, the headers, a pkg-config file and a CMake package.</p>
+        <h3>1. Install libagilecrypto</h3>
+        <p>These commands install into your home directory, so you do not need root access. citius-rust reads the headers from the citius-c-api clone next to it.</p>
+{code(C_INSTALL)}
+        <h3>2. Build and run an example</h3>
+        <p>Compile the sign-and-verify example from <code>examples/c/</code>. The <code>-rpath</code> option tells the program where to find the shared library at run time.</p>
+{code(C_BUILD)}
+{code("""created release, template ed25519
+created firmware, template ecdsa-p256-prehashed-der
+message signature: 64 bytes, valid=1
+digest signature: 71 bytes (DER), valid=1
+changed digest: AGC_ERR_CRYPTO_SIGNATURE_INVALID, valid=0""")}
+        <p>The length of a DER signature can change from one run to the next. The last line is correct: the example changes the digest, so the signature is not valid.</p>
+        <h3>Use CMake</h3>
+        <p>Add these lines to your <code>CMakeLists.txt</code>:</p>
 {code("""find_package(agilecrypto 1.0 REQUIRED)
 target_link_libraries(app PRIVATE agilecrypto::agilecrypto)""")}
+        <p>Tell CMake where you installed the library:</p>
+{code(C_CMAKE)}
         <p>The <code>examples/c/</code> folder in citius-rust has three small programs: encrypt and decrypt, sign and verify, and a persistent key store. By default, keys stay in memory. To keep them on disk, set <code>key_store_uri</code> to a <code>file:</code> directory and supply a 32-byte wrapping key.</p>'''))
 gs.append(sec('install', 'Install', f'''        <div class="table-scroll"><table class="doc-table">
           <thead><tr><th scope="col">Component</th><th scope="col">How to get it</th><th scope="col">Needs</th></tr></thead>
           <tbody>
-            <tr><td>go-sdk</td><td>Clone citius-go-sdk and run <code>make sdk</code>. There is no tagged release yet.</td><td>Go, buf</td></tr>
-            <tr><td>citius-server</td><td>Build from source with <code>make build</code> or <code>make docker-build</code></td><td>Go and OpenSSL 3.5 or later, or Docker or Podman</td></tr>
+            <tr><td>go-sdk</td><td>Not available yet. The public citius-go-sdk repository does not build at this time.</td><td>Go, buf</td></tr>
+            <tr><td>citius-server</td><td>Build from source with <code>make bin/caas-server</code>, or build an image with <code>make docker-build</code></td><td>Go and OpenSSL 3.5 or later, or Docker or Podman</td></tr>
             <tr><td>citius-core</td><td><code>go get github.com/agile-crypto/citius-core@v0.4.2</code></td><td>Go</td></tr>
             <tr><td>libagilecrypto</td><td><code>cargo xtask install --prefix …</code> in citius-rust</td><td>Rust, libclang, a C compiler</td></tr>
             <tr><td>agc_* headers</td><td>Installed with libagilecrypto, or read from citius-c-api</td><td>A C99 or C++11 compiler</td></tr>

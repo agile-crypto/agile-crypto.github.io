@@ -86,12 +86,18 @@ for(var s=document.styleSheets,j=0;j<s.length;j++){try{walk(s[j].cssRules,s[j]);
     <div class="wrap doc-grid">
       <div><h2 id="quickstart-h">Quickstart: sign, then move the key to ML-DSA</h2></div>
       <div class="doc-body">
-        <p>This quickstart takes about five minutes. You need <a class="link" href="https://github.com/fullstorydev/grpcurl">grpcurl</a> and jq. You run the reference server and create a policy and a key from a scope. Then you sign, verify and move the key to a quantum-safe template.</p>
+        <p>This quickstart takes about five minutes. You run the reference server and create a policy and a key from a scope. Then you sign, verify and move the key to a quantum-safe template.</p>
+        <p>You need Go 1.26 or later, OpenSSL 3.5 or later, <a class="link" href="https://github.com/fullstorydev/grpcurl">grpcurl</a> and jq. The server build finds OpenSSL with pkg-config. On macOS with Homebrew, run these commands. Then do step 1 in the same terminal.</p>
+<div class="copy-wrap"><pre class="block"><code>brew install go openssl@3 grpcurl jq
+export PKG_CONFIG_PATH=&quot;$(brew --prefix openssl@3)/lib/pkgconfig&quot;</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <p>On Linux, install the OpenSSL development package of your distribution. Make sure that its version is 3.5 or later.</p>
         <h3>1. Run citius-server</h3>
+        <p>Run these commands in a terminal. The server listens for gRPC on 127.0.0.1:50051, with reflection, no authentication and no TLS. It stays in the foreground: keep this terminal open.</p>
 <div class="copy-wrap"><pre class="block"><code>git clone https://github.com/agile-crypto/citius-server
 cd citius-server
-make run-dev    # gRPC on 127.0.0.1:50051 with reflection, no authentication, no TLS</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
-        <h3>2. Save the policy as policy.json</h3>
+make run-dev</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <h3>2. Save the policy</h3>
+        <p>Open a second terminal. Do all the subsequent steps in this terminal. Save this text as <code>policy.json</code> in the current directory:</p>
 <div class="copy-wrap"><pre class="block"><code>{
   &quot;version&quot;: &quot;1&quot;,
   &quot;allowed_templates&quot;: [
@@ -104,29 +110,30 @@ make run-dev    # gRPC on 127.0.0.1:50051 with reflection, no authentication, no
     ]
   }
 }</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
-        <h3>3. Create, sign, verify, transform</h3>
-<div class="copy-wrap"><pre class="block"><code><span class="c"># 2. create a policy: it lists the templates that its keys can use</span>
-jq -Rs &#x27;{name: &quot;prod-signing&quot;, policyDocument: .}&#x27; policy.json   | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoPolicyService/CreateCryptoPolicy
-
-<span class="c"># 3. create a key from a scope: a standard signature, no algorithm</span>
-grpcurl -plaintext -d &#x27;{&quot;name&quot;: &quot;contract-signing-key&quot;, &quot;policy&quot;: &quot;prod-signing&quot;,
-  &quot;scopeSpec&quot;: {&quot;signature&quot;: {&quot;scope&quot;: &quot;SIGNATURE_SCOPE_STANDARD&quot;}}}&#x27;   localhost:50051 caas.crypto.v1.KeyManagementService/CreateKey | jq &#x27;.keyMetadata | {templateId, version}&#x27;
-
-<span class="c"># 4. sign with the key name (&quot;contract v1&quot; in base64), then verify</span>
-grpcurl -plaintext -d &#x27;{&quot;keyName&quot;: &quot;contract-signing-key&quot;, &quot;input&quot;: &quot;Y29udHJhY3QgdjE=&quot;, &quot;noContext&quot;: {}}&#x27;   localhost:50051 caas.crypto.v1.CryptoService/Sign &gt; sig.json
-jq &#x27;{keyName: &quot;contract-signing-key&quot;, input: &quot;Y29udHJhY3QgdjE=&quot;, signature, metadata, noContext: {}}&#x27; sig.json   | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoService/Verify | jq &#x27;{valid}&#x27;
-
-<span class="c"># 5. move the key to a quantum-safe template. The Sign request does not change.</span>
-grpcurl -plaintext -d &#x27;{&quot;name&quot;: &quot;contract-signing-key&quot;,
-  &quot;scopeSpec&quot;: {&quot;signature&quot;: {&quot;scope&quot;: &quot;SIGNATURE_SCOPE_STANDARD&quot;, &quot;security&quot;: {&quot;quantumSafe&quot;: true}}}}&#x27;   localhost:50051 caas.crypto.v1.KeyManagementService/TransformKey | jq &#x27;.keyMetadata | {templateId, version}&#x27;</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
-        <p>The commands return these results:</p>
-<div class="copy-wrap"><pre class="block"><code><span class="c"># step 3</span>
-{ &quot;templateId&quot;: &quot;ecdsa-p256-sha256-der&quot;, &quot;version&quot;: 1 }
-<span class="c"># step 4</span>
-{ &quot;valid&quot;: true }
-<span class="c"># step 5</span>
-{ &quot;templateId&quot;: &quot;ml-dsa-65&quot;, &quot;version&quot;: 2 }</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
-        <p>Run the Verify command of step 4 again after step 5. The old signature is still valid against key version 1. A new Sign uses key version 2 and makes an ML-DSA-65 signature of 3,309 bytes.</p>
+        <h3>3. Create the policy and the key</h3>
+        <p>Create the policy. The policy lists the templates that its keys can use.</p>
+<div class="copy-wrap"><pre class="block"><code>jq -Rs &#x27;{name: &quot;prod-signing&quot;, policyDocument: .}&#x27; policy.json \
+  | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoPolicyService/CreateCryptoPolicy</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <p>Create a key from a scope. The request asks for a standard signature and does not name an algorithm.</p>
+<div class="copy-wrap"><pre class="block"><code>grpcurl -plaintext -d &#x27;{&quot;name&quot;: &quot;contract-signing-key&quot;, &quot;policy&quot;: &quot;prod-signing&quot;,
+  &quot;scopeSpec&quot;: {&quot;signature&quot;: {&quot;scope&quot;: &quot;SIGNATURE_SCOPE_STANDARD&quot;}}}&#x27; \
+  localhost:50051 caas.crypto.v1.KeyManagementService/CreateKey | jq &#x27;.keyMetadata | {templateId, version}&#x27;</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <p>The server selects a template from the policy:</p>
+<div class="copy-wrap"><pre class="block"><code>{ &quot;templateId&quot;: &quot;ecdsa-p256-sha256-der&quot;, &quot;version&quot;: 1 }</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <h3>4. Sign and verify</h3>
+        <p>Sign the text &ldquo;contract v1&rdquo; (in base64) with the key name. Then verify the signature.</p>
+<div class="copy-wrap"><pre class="block"><code>grpcurl -plaintext -d &#x27;{&quot;keyName&quot;: &quot;contract-signing-key&quot;, &quot;input&quot;: &quot;Y29udHJhY3QgdjE=&quot;, &quot;noContext&quot;: {}}&#x27; \
+  localhost:50051 caas.crypto.v1.CryptoService/Sign &gt; sig.json
+jq &#x27;{keyName: &quot;contract-signing-key&quot;, input: &quot;Y29udHJhY3QgdjE=&quot;, signature, metadata, noContext: {}}&#x27; sig.json \
+  | grpcurl -plaintext -d @ localhost:50051 caas.crypto.v1.CryptoService/Verify | jq &#x27;{valid}&#x27;</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+<div class="copy-wrap"><pre class="block"><code>{ &quot;valid&quot;: true }</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <h3>5. Move the key to a quantum-safe template</h3>
+        <p>Ask for the same scope, but quantum-safe. The Sign request does not change.</p>
+<div class="copy-wrap"><pre class="block"><code>grpcurl -plaintext -d &#x27;{&quot;name&quot;: &quot;contract-signing-key&quot;,
+  &quot;scopeSpec&quot;: {&quot;signature&quot;: {&quot;scope&quot;: &quot;SIGNATURE_SCOPE_STANDARD&quot;, &quot;security&quot;: {&quot;quantumSafe&quot;: true}}}}&#x27; \
+  localhost:50051 caas.crypto.v1.KeyManagementService/TransformKey | jq &#x27;.keyMetadata | {templateId, version}&#x27;</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+<div class="copy-wrap"><pre class="block"><code>{ &quot;templateId&quot;: &quot;ml-dsa-65&quot;, &quot;version&quot;: 2 }</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <p>Run only the Verify command of step 4 again. The old signature in <code>sig.json</code> is still valid against key version 1. A new Sign uses key version 2 and makes an ML-DSA-65 signature of 3,309 bytes.</p>
         <div class="note"><p>The server keeps keys in memory. When you restart the server, the key store is empty.</p></div>
       </div>
     </div>
@@ -136,13 +143,32 @@ grpcurl -plaintext -d &#x27;{&quot;name&quot;: &quot;contract-signing-key&quot;,
       <div><h2 id="in-process-h">In-process from C</h2></div>
       <div class="doc-body">
         <p>libagilecrypto is the C API, written in Rust. You need a Rust toolchain, libclang for bindgen and a C compiler. The install command writes the library, the headers, a pkg-config file and a CMake package.</p>
+        <h3>1. Install libagilecrypto</h3>
+        <p>These commands install into your home directory, so you do not need root access. citius-rust reads the headers from the citius-c-api clone next to it.</p>
 <div class="copy-wrap"><pre class="block"><code>git clone https://github.com/agile-crypto/citius-c-api
 git clone https://github.com/agile-crypto/citius-rust
 cd citius-rust
-cargo xtask install --prefix /opt/agilecrypto
-cc app.c $(pkg-config --cflags --libs agilecrypto)</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+cargo xtask install --prefix &quot;$HOME/.local/agilecrypto&quot;</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <h3>2. Build and run an example</h3>
+        <p>Compile the sign-and-verify example from <code>examples/c/</code>. The <code>-rpath</code> option tells the program where to find the shared library at run time.</p>
+<div class="copy-wrap"><pre class="block"><code>export PKG_CONFIG_PATH=&quot;$HOME/.local/agilecrypto/lib/pkgconfig&quot;
+cd examples/c
+cc 02_sign_verify.c $(pkg-config --cflags --libs agilecrypto) \
+  -Wl,-rpath,&quot;$HOME/.local/agilecrypto/lib&quot; -o sign_verify
+./sign_verify</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+<div class="copy-wrap"><pre class="block"><code>created release, template ed25519
+created firmware, template ecdsa-p256-prehashed-der
+message signature: 64 bytes, valid=1
+digest signature: 71 bytes (DER), valid=1
+changed digest: AGC_ERR_CRYPTO_SIGNATURE_INVALID, valid=0</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <p>The length of a DER signature can change from one run to the next. The last line is correct: the example changes the digest, so the signature is not valid.</p>
+        <h3>Use CMake</h3>
+        <p>Add these lines to your <code>CMakeLists.txt</code>:</p>
 <div class="copy-wrap"><pre class="block"><code>find_package(agilecrypto 1.0 REQUIRED)
 target_link_libraries(app PRIVATE agilecrypto::agilecrypto)</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
+        <p>Tell CMake where you installed the library:</p>
+<div class="copy-wrap"><pre class="block"><code>cmake -S . -B build -DCMAKE_PREFIX_PATH=&quot;$HOME/.local/agilecrypto&quot;
+cmake --build build</code></pre><button class="copy-btn" type="button" data-copy>Copy</button></div>
         <p>The <code>examples/c/</code> folder in citius-rust has three small programs: encrypt and decrypt, sign and verify, and a persistent key store. By default, keys stay in memory. To keep them on disk, set <code>key_store_uri</code> to a <code>file:</code> directory and supply a 32-byte wrapping key.</p>
       </div>
     </div>
@@ -154,8 +180,8 @@ target_link_libraries(app PRIVATE agilecrypto::agilecrypto)</code></pre><button 
         <div class="table-scroll"><table class="doc-table">
           <thead><tr><th scope="col">Component</th><th scope="col">How to get it</th><th scope="col">Needs</th></tr></thead>
           <tbody>
-            <tr><td>go-sdk</td><td>Clone citius-go-sdk and run <code>make sdk</code>. There is no tagged release yet.</td><td>Go, buf</td></tr>
-            <tr><td>citius-server</td><td>Build from source with <code>make build</code> or <code>make docker-build</code></td><td>Go and OpenSSL 3.5 or later, or Docker or Podman</td></tr>
+            <tr><td>go-sdk</td><td>Not available yet. The public citius-go-sdk repository does not build at this time.</td><td>Go, buf</td></tr>
+            <tr><td>citius-server</td><td>Build from source with <code>make bin/caas-server</code>, or build an image with <code>make docker-build</code></td><td>Go and OpenSSL 3.5 or later, or Docker or Podman</td></tr>
             <tr><td>citius-core</td><td><code>go get github.com/agile-crypto/citius-core@v0.4.2</code></td><td>Go</td></tr>
             <tr><td>libagilecrypto</td><td><code>cargo xtask install --prefix …</code> in citius-rust</td><td>Rust, libclang, a C compiler</td></tr>
             <tr><td>agc_* headers</td><td>Installed with libagilecrypto, or read from citius-c-api</td><td>A C99 or C++11 compiler</td></tr>
