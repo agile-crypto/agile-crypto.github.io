@@ -180,7 +180,7 @@ cmake --build build</code></pre><button class="copy-btn" type="button" data-copy
         <div class="table-scroll"><table class="doc-table">
           <thead><tr><th scope="col">Component</th><th scope="col">How to get it</th><th scope="col">Needs</th></tr></thead>
           <tbody>
-            <tr><td>go-sdk</td><td>Not available yet. The public citius-go-sdk repository does not build at this time.</td><td>Go, buf</td></tr>
+            <tr><td>go-sdk</td><td><code>go get github.com/agile-crypto/citius-go-sdk@main</code>. There is no tagged release yet.</td><td>Go</td></tr>
             <tr><td>citius-server</td><td>Build from source with <code>make bin/caas-server</code>, or build an image with <code>make docker-build</code></td><td>Go and OpenSSL 3.5 or later, or Docker or Podman</td></tr>
             <tr><td>citius-core</td><td><code>go get github.com/agile-crypto/citius-core@v0.4.2</code></td><td>Go</td></tr>
             <tr><td>libagilecrypto</td><td><code>cargo xtask install --prefix …</code> in citius-rust</td><td>Rust, libclang, a C compiler</td></tr>
