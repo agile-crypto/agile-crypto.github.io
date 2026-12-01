@@ -8,7 +8,7 @@ Static HTML, CSS and JavaScript; no build step is needed to serve it.
 | File | What it holds |
 |---|---|
 | `index.html` | The landing page: the statement, what Citius lets you do (the scroll story), the catalog, components, research, contributing |
-| `get-started.html` | Quickstart (grpcurl against citius-server), C in-process, install, documentation links |
+| `get-started.html` | Citius UI, quickstart (grpcurl against citius-server), C in-process, install, documentation links |
 | `templates.html` | What a template records, how a key request selects one, template status, the discovery RPCs |
 | `releases.html` | Components, their versions and the spec each follows |
 | `research.html` | The MAgiCS 2026 paper, the two arXiv papers, the PKIC 2025 talk and BibTeX |

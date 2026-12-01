@@ -263,14 +263,18 @@ key_management: {}
 crypto: {}
 crypto_policy: {}'''
 
+UI_REPO = f'{GH}/citius-ui'
+UI_DESC = 'In your browser, you create policies and keys, then use the keys to sign, verify, encrypt and decrypt. You see each request and each response, and you write no code.'
+
 paths = f'''        <ul class="path-rows">
+          <li><img class="ic ic-40 ic-ink" src="assets/icons/browser.svg" alt="" width="40" height="40"><div><a class="path-rows__name" href="{UI_REPO}">Use Citius UI</a><p>A web console for citius-server. {UI_DESC}</p></div></li>
           <li><img class="ic ic-40 ic-wide" src="assets/icons/grpc.svg" alt="" width="40" height="16"><div><a class="path-rows__name" href="#quickstart">Run the server</a><p>Run citius-server on localhost:50051, with in-memory keys and no authentication. Try it with grpcurl in five minutes.</p></div></li>
           <li><img class="ic ic-40 ic-wide" src="assets/icons/go.svg" alt="" width="40" height="15"><div><a class="path-rows__name" href="{GH}/citius-go-sdk">Call it from Go</a><p>The Go SDK gives Go clients for the services, with TLS, bearer tokens and YAML configuration.</p></div></li>
           <li><img class="ic ic-40 ic-ink" src="assets/icons/rust.svg" alt="" width="40" height="40"><div><a class="path-rows__name" href="#in-process">Link it into C</a><p>libagilecrypto runs the same API in your process. It has agc_* C headers and a Rust implementation.</p></div></li>
         </ul>'''
 
 gs = []
-gs.append(sec('paths', 'Three ways to use Citius', '''        <p>All three follow the same specification. The concepts are the same in each.</p>
+gs.append(sec('paths', 'Four ways to use Citius', '''        <p>All four follow the same specification. The concepts are the same in each.</p>
 ''' + paths))
 DEPLOY_ROWS = [
     ('1', 'Embedded', 'All four parts run in the application\'s process.', 'Available: libagilecrypto for C, and the <code>embedded</code> package of the Go SDK'),
@@ -331,7 +335,10 @@ cc 02_sign_verify.c $(pkg-config --cflags --libs agilecrypto) \
   -Wl,-rpath,"{C_PREFIX}/lib" -o sign_verify
 ./sign_verify"""
 
-gs.append(sec('quickstart', 'Quickstart: sign, then move the key to ML-DSA', f'''        <p>This quickstart takes about five minutes. You run the reference server and create a policy and a key from a scope. Then you sign, verify and move the key to a quantum-safe template.</p>
+gs.append(sec('quickstart', 'Quickstart: sign, then move the key to ML-DSA', f'''        <h3>In the browser: Citius UI</h3>
+        <p><a class="link" href="{UI_REPO}">Citius UI</a> is a web console for citius-server, and the quickest way to try Citius. {UI_DESC} Its README shows how to start it, with citius-server and the sign-in service in containers.</p>
+        <h3>From the command line</h3>
+        <p>This quickstart takes about five minutes. You run the reference server and create a policy and a key from a scope. Then you sign, verify and move the key to a quantum-safe template.</p>
         <p>You need Go 1.26 or later, OpenSSL 3.5 or later, <a class="link" href="https://github.com/fullstorydev/grpcurl">grpcurl</a> and jq. The server build finds OpenSSL with pkg-config. On macOS with Homebrew, run these commands. Then do step 1 in the same terminal.</p>
 {code(QS_BREW)}
         <p>On Linux, install the OpenSSL development package of your distribution. Make sure that its version is 3.5 or later.</p>
@@ -408,8 +415,8 @@ gs.append(sec('docs', 'Documentation', f'''        <p>The reference documentatio
         </ul>
 '''))
 page('get-started.html', None, 'Get started with Citius: quickstart, installation and documentation',
-     'Run the Citius reference server, create a key from a scope, sign, and move the key to ML-DSA. Or link libagilecrypto into a C program.',
-     'Get started with Citius', 'Run the reference server and sign with a key that you create from a scope. Or link the C library into your process. Then find the reference documentation.', gs, extra=CLIP_SCRIPTS if SHOW_DEPLOY else '')
+     'Try Citius in the browser with Citius UI, or run the reference server, create a key from a scope, sign, and move the key to ML-DSA. Or link libagilecrypto into a C program.',
+     'Get started with Citius', 'Try Citius in the browser with Citius UI, or run the reference server and sign with a key that you create from a scope. You can also link the C library into your process. Then find the reference documentation.', gs, extra=CLIP_SCRIPTS if SHOW_DEPLOY else '')
 
 # ---------------------------------------------------------------- releases.html
 comp_rows = [
